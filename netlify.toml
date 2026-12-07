@@ -1,0 +1,3 @@
+[build]
+  command = "node scripts/make-config.mjs"
+  publish = "public"
