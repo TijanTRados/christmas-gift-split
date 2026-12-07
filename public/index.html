@@ -107,30 +107,20 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 .seg button{position:relative;z-index:1;border:0;background:transparent;min-height:36px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted)}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg svg{width:16px;height:16px}
+.fbtn{display:flex;align-items:center;gap:8px;font-weight:600}
+.fbtn .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.fbtn .chev{transition:transform 200ms var(--ease-out)}.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
 .search{position:relative;margin-bottom:10px}
 .search input{padding-left:38px}
 .search svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
-/* filters: full-width gold-tinted section under the search */
-.filters{--fbg:light-dark(#fdf6e6,#221d10);--fline:light-dark(#ead6a6,#4a3d1c);background:var(--fbg);border:1px solid var(--fline);border-radius:14px;margin-bottom:12px;transition:border-color 200ms ease,box-shadow 200ms ease}
-.filters.on{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
-.fbtn{width:100%;display:flex;align-items:center;gap:10px;font-weight:600;border:0;background:transparent;border-radius:13px;padding:0 14px;min-height:48px;text-align:left}
-.fbtn:active{transform:scale(.99)}
-.fbtn .ficon{width:18px;height:18px;color:var(--gold);flex:none}
-.fbtn .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
-.fbtn .cnt.pop{animation:pop 260ms var(--ease-out)}
-@keyframes pop{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
-.fbtn .chev{margin-left:auto;color:var(--gold);transition:transform 220ms var(--ease-out)}.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
-.fpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 240ms var(--ease-out)}
-.filters.fopen .fpanel{grid-template-rows:1fr}
+.fpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease-out)}
+.fpanel.open{grid-template-rows:1fr}
 .fpanel>div{overflow:hidden}
-.fbox{border-top:1px dashed var(--fline);margin:0 14px;padding:14px 0;display:grid;gap:14px}
-.fbox .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;opacity:0;transform:translateY(-6px);transition:opacity 160ms ease,transform 240ms var(--ease-out)}
-.filters.fopen .frow{opacity:1;transform:none}
-.filters.fopen .frow:nth-child(2){transition-delay:40ms}.filters.fopen .frow:nth-child(3){transition-delay:80ms}
+.fbox{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;gap:12px;opacity:0;transform:translateY(-4px);transition:opacity 180ms ease,transform 220ms var(--ease-out)}
+.fpanel.open .fbox{opacity:1;transform:none}
+.fbox .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .fbox .fl{font-size:13px;font-weight:600;color:var(--muted);width:100%}
-.filters .chip{background:var(--card);border-color:var(--fline)}
-.filters .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
-@media(hover:hover) and (pointer:fine){.fbtn:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}.filters .chip:hover{border-color:var(--gold)}}
+.fbox select{width:auto;min-width:180px}
 .showing{font-size:14px;color:var(--muted);margin:0 0 12px}
 .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
 .gifts.list{grid-template-columns:1fr;gap:8px}
@@ -192,18 +182,16 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
         <button type="button" data-view="grid" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg><span data-i="grid">Grid</span></button>
         <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="3" rx="1.5"/><rect x="1" y="6.5" width="14" height="3" rx="1.5"/><rect x="1" y="11" width="14" height="3" rx="1.5"/></svg><span data-i="list">List</span></button>
       </div>
+      <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><span data-i="filters">Filters</span><span class="cnt" id="fcnt" hidden>0</span><svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <button class="add" id="addGift" type="button" data-i="addGift">+ Add gift</button>
     </div>
   </div>
   <div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" data-ip="searchPh" aria-label="Search"></div>
-  <div class="filters" id="filters">
-    <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg class="ficon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i="filters">Filters</span><span class="cnt" id="fcnt" hidden>0</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-    <div class="fpanel" id="fpanel"><div><div class="fbox">
-      <div class="frow"><span class="fl" data-i="status">Status</span><div class="chips" id="fStatus"></div></div>
-      <div class="frow"><span class="fl" data-i="involving">Involving</span><div class="chips" id="fPeople"></div></div>
-      <div class="frow"><label class="inc" style="display:flex"><input type="checkbox" id="fHideOff"> <span data-i="hideOff">Hide gifts not counted</span></label><button type="button" id="fClear" data-i="clear">Clear filters</button></div>
-    </div></div></div>
-  </div>
+  <div class="fpanel" id="fpanel"><div><div class="fbox">
+    <div class="frow"><span class="fl" data-i="status">Status</span><div class="chips" id="fStatus"></div></div>
+    <div class="frow"><span class="fl" data-i="involving">Involving</span><select id="fPerson" aria-label="Person"></select></div>
+    <div class="frow"><label class="inc" style="display:flex"><input type="checkbox" id="fHideOff"> <span data-i="hideOff">Hide gifts not counted</span></label><button type="button" id="fClear" data-i="clear">Clear filters</button></div>
+  </div></div></div>
   <p class="showing" id="showing"></p>
   <div class="gifts" id="gifts"></div>
 </div></main>
@@ -287,16 +275,13 @@ let lang=ls.get('xmas-lang','')||((navigator.language||'').toLowerCase().startsW
 const t=(k,...a)=>{const v=(T[lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
 let fmt;const setFmt=()=>{fmt=new Intl.NumberFormat(lang==='hr'?'hr-HR':'en-IE',{style:'currency',currency:'EUR'})};setFmt();
 const eur=c=>fmt.format(c/100);
-// display-only name translation: data keeps "Mom"/"Dad", Croatian UI shows "Mama"/"Tata"
-const NAMES={hr:{Mom:'Mama',Dad:'Tata'}};
-const nm=p=>NAMES[lang]?.[p]??p;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const statusOf=g=>g.status==='idea'?'idea':g.status==='planned'?'planned':'ordered';
 
 /* ---------- state ---------- */
 let empty=false,admin=false,userChecked=false,me=ls.get('xmas-me'),previewAs='';
-let view=ls.get('xmas-view','grid'),F={q:'',status:[],person:'',hideOff:false},fOpen=false,lastFc=0;
+let view=ls.get('xmas-view','grid'),F={q:'',status:[],person:'',hideOff:false},fOpen=false;
 const openRows=new Set(),revealed=new Set();
 const V=()=>admin?previewAs:me,adminView=()=>admin&&!previewAs,visible=g=>adminView()||!(g.hideFrom||[]).includes(V());
 let S={people:[],gifts:[],payments:[]},ref=null,local=false,loaded=false,st=null,armed=null;
@@ -334,42 +319,42 @@ const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const matches=g=>{
   if(F.hideOff&&g.included===false)return false;
   if(F.status.length&&!F.status.includes(statusOf(g)))return false;
-  if(F.person&&!((g.split||[]).includes(F.person)||g.payer===F.person||fold(g.for).includes(fold(F.person))||fold(g.for).includes(fold(nm(F.person)))))return false;
-  if(F.q){const q=fold(F.q),vis=visible(g),ppl=[g.for,g.payer,...(g.split||[])];const hay=fold([vis?g.item:t('secret'),...ppl,...ppl.map(nm)].join(' '));if(!hay.includes(q))return false}
+  if(F.person&&!((g.split||[]).includes(F.person)||g.payer===F.person||fold(g.for).includes(fold(F.person))))return false;
+  if(F.q){const q=fold(F.q),vis=visible(g);const hay=fold([vis?g.item:t('secret'),g.for,g.payer,...(g.split||[])].join(' '));if(!hay.includes(q))return false}
   return true;
 };
 const fCount=()=>F.status.length+(F.person?1:0)+(F.hideOff?1:0);
 
 /* ---------- templates ---------- */
-const opts=sel=>S.people.map(p=>`<option value="${esc(p)}"${p===sel?' selected':''}>${esc(nm(p))}</option>`).join('');
+const opts=sel=>S.people.map(p=>`<option${p===sel?' selected':''}>${esc(p)}</option>`).join('');
 const splitOf=g=>(g.split||[]).filter(p=>S.people.includes(p));
 const footHtml=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100);return s.length?t('each',eur(pc/s.length),s.length):`<span class="neg">${t('pickChip')}</span>`};
 const pill=g=>`<span class="pill ${statusOf(g)}">${t(statusOf(g))}</span>`;
 const secretCard=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100),rv=revealed.has(g.id);
   return `<article class="tag secret ${statusOf(g)} ${g.included===false?'off':''}" data-g="${esc(g.id)}">
-    <div class="thead"><strong class="item">🤫 ${g.for?esc(t('secretFor',nm(g.for))):t('secret')}</strong><span class="badge">${t('surprise')}</span></div>
-    <div class="row3"><div class="sv"><span>${t('paidBy')}</span><b>${esc(nm(g.payer))}</b></div><div class="sv"><span>${t('status')}</span><b>${t(statusOf(g))}</b></div><div class="sv"><span>${t('priceL')}</span><b class="num">${rv?eur(pc):t('hidden')}</b></div></div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${s.map(p=>`<span class="chip ro">${esc(nm(p))}</span>`).join('')}</div></div>
+    <div class="thead"><strong class="item">🤫 ${g.for?esc(t('secretFor',g.for)):t('secret')}</strong><span class="badge">${t('surprise')}</span></div>
+    <div class="row3"><div class="sv"><span>${t('paidBy')}</span><b>${esc(g.payer)}</b></div><div class="sv"><span>${t('status')}</span><b>${t(statusOf(g))}</b></div><div class="sv"><span>${t('priceL')}</span><b class="num">${rv?eur(pc):t('hidden')}</b></div></div>
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${s.map(p=>`<span class="chip ro">${esc(p)}</span>`).join('')}</div></div>
     <div class="foot"><span>${rv?footHtml(g):esc(t('nChip',s.length))}</span><button type="button" data-reveal>${rv?t('hidePrice'):t('reveal')}</button></div>
   </article>`};
 const card=g=>{
   if(!visible(g))return secretCard(g);
   const s=splitOf(g),id=esc(g.id),st=statusOf(g);
   return `<article class="tag ${st} ${g.estimate?'est':''} ${g.included===false?'off':''}" data-g="${id}">
-    <div class="thead"><label class="inc"><input type="checkbox" id="inc-${id}" data-f="included"${g.included===false?'':' checked'}> ${t('count')}</label>${g.estimate?`<span class="badge">${t('estimate')}</span>`:''}${adminView()&&(g.hideFrom||[]).length?`<span class="badge">${esc(t('hiddenFrom',g.hideFrom.map(nm).join(', ')))}</span>`:''}</div>
+    <div class="thead"><label class="inc"><input type="checkbox" id="inc-${id}" data-f="included"${g.included===false?'':' checked'}> ${t('count')}</label>${g.estimate?`<span class="badge">${t('estimate')}</span>`:''}${adminView()&&(g.hideFrom||[]).length?`<span class="badge">${esc(t('hiddenFrom',g.hideFrom.join(', ')))}</span>`:''}</div>
     <div class="row"><label>${t('gift')}<input class="item" id="item-${id}" data-f="item" value="${esc(g.item)}"></label>
     <label>${t('price')}<input class="num" id="price-${id}" data-f="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(g.price)}"></label></div>
     <div class="row3"><label class="key">${t('for')}<input id="for-${id}" data-f="for" value="${esc(g.for)}"></label>
     <label class="key">${t('paidBy')}<select id="payer-${id}" data-f="payer">${opts(g.payer)}</select></label>
     <label>${t('status')}<select id="status-${id}" data-f="status">${['idea','planned','ordered'].map(v=>`<option value="${v}"${st===v?' selected':''}>${t(v)}</option>`).join('')}</select></label></div>
     <div class="lrow"><label>${t('link')}<input id="link-${id}" data-f="link" type="url" inputmode="url" placeholder="https://" value="${esc(g.link)}"></label>${/^https:\/\//.test(g.link||'')?`<a class="open" href="${esc(g.link)}" target="_blank" rel="noopener">${t('openShop')}</a>`:''}</div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip" data-chip="${esc(p)}" aria-pressed="${s.includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>
-    ${adminView()?`<div class="hidbox"><div class="muted" style="margin-bottom:6px">${t('hideFrom')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip hide" data-hide="${esc(p)}" aria-pressed="${(g.hideFrom||[]).includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>`:''}
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip" data-chip="${esc(p)}" aria-pressed="${s.includes(p)}">${esc(p)}</button>`).join('')}</div></div>
+    ${adminView()?`<div class="hidbox"><div class="muted" style="margin-bottom:6px">${t('hideFrom')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip hide" data-hide="${esc(p)}" aria-pressed="${(g.hideFrom||[]).includes(p)}">${esc(p)}</button>`).join('')}</div></div>`:''}
     <div class="foot"><span>${footHtml(g)}</span>${adminView()?`<button type="button" class="del" data-del>${armed===g.id?t('delAgain'):t('del')}</button>`:''}</div>
   </article>`};
 const sumHtml=g=>{const vis=visible(g),s=splitOf(g),pc=Math.round((+g.price||0)*100),showP=vis||revealed.has(g.id);
   const name=vis?esc(g.item):'🤫 '+t('secret');
-  return `<span class="t"><span class="nm">${name}</span><span class="meta">${g.for?`→ <b>${esc(nm(g.for))}</b> · `:''}${esc(nm(g.payer))}</span></span>${pill(g)}<span class="pr"><b class="num">${showP?eur(pc):t('hidden')}</b><span class="num">${showP&&s.length?eur(pc/s.length)+' · '+s.length+'×':''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`};
+  return `<span class="t"><span class="nm">${name}</span><span class="meta">${g.for?`→ <b>${esc(g.for)}</b> · `:''}${esc(g.payer)}</span></span>${pill(g)}<span class="pr"><b class="num">${showP?eur(pc):t('hidden')}</b><span class="num">${showP&&s.length?eur(pc/s.length)+' · '+s.length+'×':''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`};
 const row=g=>{const o=openRows.has(g.id);return `<div class="li ${o?'openrow':''} ${g.estimate?'est':''} ${g.included===false?'off':''}" data-row="${esc(g.id)}"><button type="button" class="lsum" data-open="${esc(g.id)}" aria-expanded="${o}">${sumHtml(g)}</button>${o?card(g):''}</div>`};
 
 /* ---------- render ---------- */
@@ -380,21 +365,20 @@ function staticText(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
 }
 function render(full=true){
-  const R=compute(),you=n=>(!adminView()&&n===V())?t('you'):nm(n);
+  const R=compute(),you=n=>(!adminView()&&n===V())?t('you'):n;
   const va=$('#viewAs');if(document.activeElement!==va){va.innerHTML=`<option value="">${admin?t('everyone'):t('pickName')}</option>`+opts(V());va.value=V()}
-  const vs=$('#via');if(document.activeElement!==vs){vs.innerHTML=`<option value="">${t('fewest')}</option>`+S.people.map(p=>`<option value="${esc(p)}"${p===S.settleVia?' selected':''}>${esc(t('through',nm(p)))}</option>`).join('')}
+  const vs=$('#via');if(document.activeElement!==vs){vs.innerHTML=`<option value="">${t('fewest')}</option>`+S.people.map(p=>`<option value="${esc(p)}"${p===S.settleVia?' selected':''}>${esc(t('through',p))}</option>`).join('')}
   $('#viaBox').hidden=!adminView();$('#exportBtn').hidden=!adminView();$('#peopleBox').hidden=!adminView();
   $('#viewLbl').textContent=admin?t('previewAs'):t('iAm');
   $('#pick').hidden=!(loaded&&userChecked&&!admin&&!me);
-  $('#pickNames').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(nm(p))}</button>`).join('');
+  $('#pickNames').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(p)}</button>`).join('');
   $('#total').textContent=eur(R.total);$('#count').textContent=R.count;
   $('#tx').innerHTML=!loaded?`<li><span class="who">${t('loading')}</span></li>`:R.tx.length?R.tx.map((x,k)=>`<li><span class="who">${esc(you(x.from))}<span class="arr">→</span>${esc(you(x.to))}</span><span class="amt num">${eur(x.c)}</span><button type="button" data-paid="${k}">${t('paidBtn')}</button></li>`).join(''):`<li><span class="who">${t('square')}</span></li>`;
   // toolbar
   $('#seg').dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
-  const fc=fCount(),cnt=$('#fcnt');cnt.hidden=!fc;cnt.textContent=fc;$('#filters').classList.toggle('on',!!fc);
-  if(fc!==lastFc){cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');lastFc=fc} // restart the pop animation
+  const fc=fCount();$('#fcnt').hidden=!fc;$('#fcnt').textContent=fc;
   $('#fStatus').innerHTML=['idea','planned','ordered'].map(v=>`<button type="button" class="chip" data-fs="${v}" aria-pressed="${F.status.includes(v)}">${t(v)}</button>`).join('');
-  $('#fPeople').innerHTML=[['',t('anyone')],...S.people.map(p=>[p,nm(p)])].map(([v,l])=>`<button type="button" class="chip" data-fp="${esc(v)}" aria-pressed="${F.person===v}">${esc(l)}</button>`).join('');
+  const fp=$('#fPerson');if(document.activeElement!==fp){fp.innerHTML=`<option value="">${t('anyone')}</option>`+opts(F.person);fp.value=F.person}
   $('#fHideOff').checked=F.hideOff;
   // gifts
   const all=[...S.gifts.filter(g=>!g.estimate),...S.gifts.filter(g=>g.estimate)],shown=all.filter(matches);
@@ -409,11 +393,11 @@ function render(full=true){
       :!shown.length?`<div class="empty">${t('noMatch')}</div>`
       :shown.map(view==='list'?row:card).join('');
   }
-  $('#bal').innerHTML=S.people.map(p=>`<tr><td>${esc(nm(p))}</td><td class="num">${eur(Math.round(R.paid[p]))}</td><td class="num">${eur(Math.round(R.share[p]))}</td><td class="num ${R.net[p]>1?'pos':R.net[p]<-1?'neg':''}">${eur(R.net[p])}</td></tr>`).join('');
+  $('#bal').innerHTML=S.people.map(p=>`<tr><td>${esc(p)}</td><td class="num">${eur(Math.round(R.paid[p]))}</td><td class="num">${eur(Math.round(R.share[p]))}</td><td class="num ${R.net[p]>1?'pos':R.net[p]<-1?'neg':''}">${eur(R.net[p])}</td></tr>`).join('');
   const pays=adminView()?S.payments:S.payments.filter(x=>x.from===V()||x.to===V());
   $('#pays').innerHTML=pays.length?pays.map(x=>`<li><span>${esc(you(x.from))} → ${esc(you(x.to))} <span class="muted">${esc(x.date||'')}</span></span><span class="num">${eur(Math.round((+x.amount||0)*100))}</span><button type="button" class="del" data-unpay="${esc(x.id)}" aria-label="✕">✕</button></li>`).join(''):`<li class="muted">${t('nothingHanded')}</li>`;
   const pf=$('#pFrom').value,pt=$('#pTo').value;$('#pFrom').innerHTML=opts(pf);$('#pTo').innerHTML=opts(pt||S.people[0]);
-  $('#people').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-rm="${esc(p)}" aria-label="✕ ${esc(nm(p))}">${esc(nm(p))} ✕</button>`).join('');
+  $('#people').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-rm="${esc(p)}" aria-label="✕ ${esc(p)}">${esc(p)} ✕</button>`).join('');
 }
 let noteK=null,noteA=[];const note=(k,...a)=>{noteK=k;noteA=a;$('#note').textContent=k?t(k,...a):''};
 const setSync=s=>{$('#sync').dataset.s=s;$('#syncTxt').textContent=t(s)};
@@ -433,6 +417,7 @@ document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='via'){S.settleVia=e.target.value;save();return}
   if(id==='viewAs'){const v=e.target.value;if(admin)previewAs=v;else{me=v;ls.set('xmas-me',v)}render();return}
+  if(id==='fPerson'){F.person=e.target.value;render();return}
   if(id==='fHideOff'){F.hideOff=e.target.checked;render();return}
   const tg=e.target,f=tg.dataset.f;if(!f)return;const g=gift(tg);if(!g)return;
   g[f]=f==='included'?tg.checked:f==='price'?Math.max(0,Math.round((parseFloat(tg.value)||0)*100)/100):tg.value;save(false);
@@ -443,8 +428,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.lang){lang=d.lang;ls.set('xmas-lang',lang);setFmt();staticText();setSync($('#sync').dataset.s);if(noteK)note(noteK,...noteA);render();return}
   if(d.view){view=d.view;ls.set('xmas-view',view);render();return}
-  if(b.id==='fbtn'){fOpen=!fOpen;$('#filters').classList.toggle('fopen',fOpen);b.setAttribute('aria-expanded',fOpen);return}
-  if(d.fp!==undefined){F.person=F.person===d.fp?'':d.fp;render();return}
+  if(b.id==='fbtn'){fOpen=!fOpen;$('#fpanel').classList.toggle('open',fOpen);b.setAttribute('aria-expanded',fOpen);return}
   if(b.id==='fClear'){F={q:F.q,status:[],person:'',hideOff:false};render();return}
   if(d.fs){F.status=F.status.includes(d.fs)?F.status.filter(x=>x!==d.fs):[...F.status,d.fs];render();return}
   if(d.open){openRows.has(d.open)?openRows.delete(d.open):openRows.add(d.open);render();return}
@@ -457,7 +441,7 @@ document.addEventListener('click',e=>{
   else if(d.paid!==undefined){const x=compute().tx[+d.paid];if(x){S.payments.push({id:uid(),from:x.from,to:x.to,amount:x.c/100,date:today()});save()}}
   else if(d.unpay){S.payments=S.payments.filter(x=>x.id!==d.unpay);save()}
   else if(d.rm){const p=d.rm;
-    if(S.gifts.some(g=>g.payer===p)||S.payments.some(x=>x.from===p||x.to===p)){$('#pmsg').textContent=t('keepPerson',nm(p));return}
+    if(S.gifts.some(g=>g.payer===p)||S.payments.some(x=>x.from===p||x.to===p)){$('#pmsg').textContent=t('keepPerson',p);return}
     S.people=S.people.filter(x=>x!==p);S.gifts.forEach(g=>g.split=(g.split||[]).filter(x=>x!==p));$('#pmsg').textContent='';save()}
 });
 $('#addGift').addEventListener('click',()=>{const g={id:uid(),item:t('newGift'),for:'',price:0,payer:V()||S.people[0]||'',split:[...S.people],status:'idea'};S.gifts.unshift(g);openRows.add(g.id);F={q:'',status:[],person:'',hideOff:false};$('#q').value='';save();setTimeout(()=>{const i=document.getElementById('item-'+g.id);if(i){i.focus();i.select()}},0)});
@@ -466,13 +450,13 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();const n=$('#pName')
 const flash=(btn,ok,key)=>{btn.textContent=ok?t('copied'):t('blocked');setTimeout(()=>btn.textContent=t(key),1800)};
 $('#exportBtn').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(JSON.stringify(S));flash(b,1,'backup')}catch(x){flash(b,0,'backup')}});
 $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;
-  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${nm(x.from)} → ${nm(x.to)}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+nm(g.for):''):t('secret')+(g.for?' → '+nm(g.for):'')}: ${eur(pc)}, ${t('sumPaidBy')} ${nm(g.payer)}${n?`, ${eur(Math.round(pc/n))} ${t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
+  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${x.from} → ${x.to}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+g.for:''):t('secret')+(g.for?' → '+g.for:'')}: ${eur(pc)}, ${t('sumPaidBy')} ${g.payer}${n?`, ${eur(Math.round(pc/n))} ${t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
   try{await navigator.clipboard.writeText(txt);flash(b,1,'copy')}catch(x){flash(b,0,'copy')}});
 
 /* ---------- boot ---------- */
 function fallback(msg){
   if(loaded)return;local=true;loaded=true;
-  try{const d=JSON.parse(ls.get('xmas-gift-split','null'));if(d)S=norm(d)}catch(e){}
+  try{const d=JSON.parse(ls.get('xmas-gift-split','null'));if(d)S=norm(d);else empty=true}catch(e){empty=true}
   setSync('offline');note(msg||'localNote');render();
 }
 // admin: open ?admin=CODE once; only a SHA-256 hash of the code ships with the site
@@ -483,7 +467,7 @@ const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256
     if(q==='off')ls.del('xmas-admin-hash');
     else if(q&&CFG.adminHash&&await sha(q)===CFG.adminHash)ls.set('xmas-admin-hash',CFG.adminHash);
     if(q)history.replaceState(null,'',location.pathname);
-    admin=!!CFG.adminHash&&ls.get('xmas-admin-hash')===CFG.adminHash;
+    admin=(!!CFG.adminHash&&ls.get('xmas-admin-hash')===CFG.adminHash)||(!CFG.adminHash&&['localhost','127.0.0.1'].includes(location.hostname)); // no config on localhost = your own dev machine
   }catch(e){admin=false}
   userChecked=true;render();
 })();
