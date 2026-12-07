@@ -12,7 +12,8 @@
    PICTURE: the pine "settle up" slip with arrows showing who pays whom.
    COLOUR and TYPE: pine green field, white, cranberry accent. Young Serif titles, Inter body.
    LAYOUT: settle-up band on top, toolbar (view, search, filters), gift tags, then balances, payments, people. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a14);--ink:light-dark(#13201a,#e8efea);--muted:light-dark(#5a6a62,#9db0a6);--card:light-dark(#ffffff,#14261d);--line:light-dark(#dbe4de,#243a2f);--pine:#1c4a37;--pine2:light-dark(#1c4a37,#2f7a5a);--red:#d0383e;--soft:light-dark(#eef4f0,#183026);--gold:light-dark(#9a6b00,#e0b44a);
+:root{color-scheme:light dark;--bg:light-dark(#f5f0e6,#0b1712);--ink:light-dark(#16231c,#e8efea);--muted:light-dark(#5b665e,#9db0a6);--card:light-dark(#fffdf8,#13261d);--line:light-dark(#e2d8c4,#27402f);--pine:#1c4a37;--pine2:light-dark(#1c4a37,#2f7a5a);--red:#d0383e;--soft:light-dark(#ede6d7,#16301f);--gold:light-dark(#8a5f00,#e0b44a);
+  --cream:#fbf5e8;--brass:light-dark(#d4ad55,#a9822c);--shadow:light-dark(rgba(28,74,55,.45),rgba(0,0,0,.6));--yellow:#f5c84c;--price-ink:light-dark(#3b2c00,#f5c84c);--price-mark:light-dark(#ffdf6e,transparent);
   --ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,7 +46,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ee2a8;transition:background-color 200ms ease}
 .sync[data-s=saving]::before{background:#ffd66b}.sync[data-s=offline]::before{background:#ff8b8f}
 .lang{display:inline-flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px;gap:2px}
-.lang button{min-height:34px;padding:0 9px;border:0;background:transparent;color:#fff;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:8px;opacity:.7}
+.lang button{min-height:34px;padding:0 9px;border:0;background:transparent;color:#fff;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:8px;opacity:.85}
 .lang button[aria-pressed=true]{background:#fff;color:#13201a;opacity:1}
 .lang svg{width:20px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none}
 .slip{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -55,7 +56,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 .tx .arr{color:#ffb3b5;margin:0 4px}
 .tx .amt{font-size:17px;font-weight:700}
 .tx button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);min-height:36px;padding:0 10px;font-size:13px}
-.stat{border-left:2px solid rgba(255,255,255,.3);padding-left:16px;display:grid;gap:10px}
+.stat{border-left:1px solid rgba(255,255,255,.3);padding-left:16px;display:grid;gap:10px}
 .via{display:grid;gap:4px;font-size:13px;opacity:.95}.via select{background:#fff;color:#13201a;border:0;font-weight:600}
 .stat b{display:block;text-align:left;font-size:clamp(24px,3.5vw,30px);font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1}
 .stat span{opacity:.8;font-size:14px}
@@ -73,7 +74,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 </style>
 <header class="band top"><div class="wrap">
   <div class="topline">
-    <div><h1 data-i="title">Who owes whom</h1><p class="sub" data-i="sub">Christmas 2026 · shared presents</p></div>
+    <div><h1 data-i="title">Christmas Gifts 2026</h1><p class="sub" data-i="sub">Who owes whom · shared presents</p></div>
     <div class="corner">
       <div class="sync" id="sync" data-s="saved"><span id="syncTxt"></span></div>
       <div class="lang" role="group" aria-label="Language">
@@ -95,6 +96,14 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
   </div>
   <p class="note" id="note"></p>
 </div></header>
+<!-- compact bar: slides in once the big header scrolls away (see "compact bar" in the script) -->
+<div class="mini" id="mini" inert><div class="wrap minirow">
+  <strong class="mt" data-i="title">Christmas Gifts 2026</strong>
+  <span class="mtot"><b id="mTotal" class="num"></b><span id="mCount"></span></span>
+  <span class="mme" id="mMe"></span>
+  <span id="miniLang"></span>
+  <button type="button" class="totop" id="toTop"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div></div>
 
 <style>
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
@@ -107,20 +116,30 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 .seg button{position:relative;z-index:1;border:0;background:transparent;min-height:36px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted)}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg svg{width:16px;height:16px}
-.fbtn{display:flex;align-items:center;gap:8px;font-weight:600}
-.fbtn .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
-.fbtn .chev{transition:transform 200ms var(--ease-out)}.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
 .search{position:relative;margin-bottom:10px}
 .search input{padding-left:38px}
 .search svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
-.fpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 220ms var(--ease-out)}
-.fpanel.open{grid-template-rows:1fr}
+/* filters: full-width gold-tinted section under the search */
+.filters{--fbg:light-dark(#fdf6e6,#221d10);--fline:light-dark(#ead6a6,#4a3d1c);background:var(--fbg);border:1px solid var(--fline);border-radius:14px;margin-bottom:12px;transition:border-color 200ms ease,box-shadow 200ms ease}
+.filters.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.fbtn{width:100%;display:flex;align-items:center;gap:10px;font-weight:600;border:0;background:transparent;border-radius:13px;padding:0 14px;min-height:48px;text-align:left}
+.fbtn:active{transform:scale(.99)}
+.fbtn .ficon{width:18px;height:18px;color:var(--gold);flex:none}
+.fbtn .cnt{background:var(--red);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.fbtn .cnt.pop{animation:pop 260ms var(--ease-out)}
+@keyframes pop{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
+.fbtn .chev{margin-left:auto;color:var(--gold);transition:transform 220ms var(--ease-out)}.fbtn[aria-expanded=true] .chev{transform:rotate(180deg)}
+.fpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 240ms var(--ease-out)}
+.filters.fopen .fpanel{grid-template-rows:1fr}
 .fpanel>div{overflow:hidden}
-.fbox{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:14px;margin-bottom:12px;display:grid;gap:12px;opacity:0;transform:translateY(-4px);transition:opacity 180ms ease,transform 220ms var(--ease-out)}
-.fpanel.open .fbox{opacity:1;transform:none}
-.fbox .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fbox{border-top:1px dashed var(--fline);margin:0 14px;padding:14px 0;display:grid;gap:14px}
+.fbox .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;opacity:0;transform:translateY(-6px);transition:opacity 160ms ease,transform 240ms var(--ease-out)}
+.filters.fopen .frow{opacity:1;transform:none}
+.filters.fopen .frow:nth-child(2){transition-delay:40ms}.filters.fopen .frow:nth-child(3){transition-delay:80ms}
 .fbox .fl{font-size:13px;font-weight:600;color:var(--muted);width:100%}
-.fbox select{width:auto;min-width:180px}
+.filters .chip{background:var(--card);border-color:var(--fline)}
+.filters .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+@media(hover:hover) and (pointer:fine){.fbtn:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}.filters .chip:hover{border-color:var(--gold)}}
 .showing{font-size:14px;color:var(--muted);margin:0 0 12px}
 .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
 .gifts.list{grid-template-columns:1fr;gap:8px}
@@ -182,16 +201,19 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
         <button type="button" data-view="grid" aria-pressed="true"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg><span data-i="grid">Grid</span></button>
         <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="3" rx="1.5"/><rect x="1" y="6.5" width="14" height="3" rx="1.5"/><rect x="1" y="11" width="14" height="3" rx="1.5"/></svg><span data-i="list">List</span></button>
       </div>
-      <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><span data-i="filters">Filters</span><span class="cnt" id="fcnt" hidden>0</span><svg class="chev" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       <button class="add" id="addGift" type="button" data-i="addGift">+ Add gift</button>
     </div>
   </div>
   <div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14l4 4" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" data-ip="searchPh" aria-label="Search"></div>
-  <div class="fpanel" id="fpanel"><div><div class="fbox">
-    <div class="frow"><span class="fl" data-i="status">Status</span><div class="chips" id="fStatus"></div></div>
-    <div class="frow"><span class="fl" data-i="involving">Involving</span><select id="fPerson" aria-label="Person"></select></div>
-    <div class="frow"><label class="inc" style="display:flex"><input type="checkbox" id="fHideOff"> <span data-i="hideOff">Hide gifts not counted</span></label><button type="button" id="fClear" data-i="clear">Clear filters</button></div>
-  </div></div></div>
+  <div class="filters" id="filters">
+    <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel"><svg class="ficon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14l-5.5 6.5V16l-3 1.5v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i="filters">Filters</span><span class="cnt" id="fcnt" hidden>0</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <div class="fpanel" id="fpanel"><div><div class="fbox">
+      <div class="frow"><span class="fl" data-i="status">Status</span><div class="chips" id="fStatus"></div></div>
+      <div class="frow"><span class="fl" data-i="involving">Involving</span><div class="chips" id="fPeople"></div></div>
+      <div class="frow"><label class="fl" for="fFor" data-i="forFilter">Gift for…</label><select id="fFor" class="fsel"></select></div>
+      <div class="frow"><label class="inc" style="display:flex"><input type="checkbox" id="fHideOff"> <span data-i="hideOff">Hide gifts not counted</span></label><button type="button" id="fClear" data-i="clear">Clear filters</button></div>
+    </div></div></div>
+  </div>
   <p class="showing" id="showing"></p>
   <div class="gifts" id="gifts"></div>
 </div></main>
@@ -233,6 +255,121 @@ th{font-size:13px;color:var(--muted);font-weight:600}
   </div>
 </div></section>
 
+<style>
+/* ---------- festive layer: gift tags on baker's twine + a settle-up receipt ----------
+   Loaded last on purpose, so it wins over the base styles above. Delete this block to get the plain look back. */
+:root{accent-color:var(--pine2);scrollbar-color:color-mix(in srgb,var(--pine2) 40%,transparent) transparent}
+::selection{background:color-mix(in srgb,var(--red) 24%,transparent)}
+input,textarea{caret-color:var(--red)}
+h2{font-size:clamp(24px,3vw,30px)}
+
+/* header = pine wrapping paper: faint sparkles, pinked (scalloped) bottom edge */
+.top,.mini{background-color:var(--pine);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg fill='%23fff' fill-opacity='.08'%3E%3Cpath d='M22 14l1.7 4.6L28.3 20l-4.6 1.7L22 26.3l-1.7-4.6L15.7 20l4.6-1.4z'/%3E%3Cpath d='M104 62l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1z'/%3E%3Cpath d='M60 112l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z'/%3E%3Ccircle cx='130' cy='20' r='1.4'/%3E%3Ccircle cx='42' cy='72' r='1.1'/%3E%3Ccircle cx='118' cy='128' r='1.2'/%3E%3C/g%3E%3C/svg%3E")}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 12px 0,var(--pine) 10px,transparent 10.5px) 0 0/24px 10px repeat-x;pointer-events:none}
+.top h1{font-size:clamp(32px,5vw,46px)}
+
+
+/* the settle-up slip is a cream receipt with ticket notches; the shadow sits on the wrapper because the mask would clip it */
+.slip>div:first-child{filter:drop-shadow(0 14px 18px rgba(0,0,0,.3))}
+.tx{background:var(--cream);color:#1b2a22;border-radius:12px;padding:4px 18px 0;gap:0 24px;overflow:hidden;
+  -webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 9px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+.tx li{background:none;border:0;border-bottom:1px dashed #d6c8aa;border-radius:0;padding:9px 0;margin-bottom:-1px;min-height:56px}
+.tx .arr{color:var(--red);font-weight:700}
+.tx .amt{font-size:18px}
+.tx button{color:var(--pine);border-color:#cbbd9c;background:transparent;font-weight:600}
+.tx li:only-child .who{white-space:normal;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:18px;padding:6px 0}
+@media(hover:hover) and (pointer:fine){.tx button:hover{background:var(--pine);border-color:var(--pine);color:#fff}}
+
+/* gift tags: paper, a brass eyelet and red-and-white baker's twine */
+.gifts{gap:30px 20px;padding-top:12px}
+.tag{background:var(--card);border-radius:18px;padding:36px 18px 16px;box-shadow:0 18px 28px -24px var(--shadow),0 2px 6px -3px var(--shadow);
+  transition:opacity 200ms ease,border-color 150ms ease,transform 300ms var(--ease-out)}
+.tag::before{top:14px;left:50%;right:auto;width:14px;height:14px;margin-left:-7px;border:0;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 0 0 3px var(--brass)}
+.tag::after{content:"";position:absolute;left:50%;top:-16px;width:3px;height:37px;margin-left:-1.5px;border-radius:2px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,var(--red) 0 4px,#fff 4px 7px);box-shadow:0 1px 1px rgba(0,0,0,.15)}
+.tag.est,.li.est{background:light-dark(#fff3f0,#2a1618)}
+
+/* fields read like writing on a tag; tap one and it becomes an input */
+.tag label,.tag div.muted,.sv span{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tag label{gap:2px}
+.tag label.inc{text-transform:none;letter-spacing:0;font-weight:500}
+.tag input:not([type=checkbox]),.tag select{background:transparent;border:0;border-bottom:1.5px dotted color-mix(in srgb,var(--ink) 32%,transparent);border-radius:6px 6px 0 0;padding:0 4px;min-height:42px;
+  text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);transition:background-color 150ms ease,border-color 150ms ease}
+.tag input.item{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:21px}
+.tag input.num{font-size:19px;font-weight:700}
+.tag label.key{color:var(--muted);font-weight:600;font-size:11.5px}
+.tag label.key input,.tag label.key select{background:transparent;border:0;border-bottom:2px solid color-mix(in srgb,var(--pine2) 55%,transparent);font-weight:700;font-size:17px}
+.tag input:not([type=checkbox]):focus,.tag select:focus{background:var(--soft);border-bottom:2px solid var(--pine2);outline:0}
+.foot{border-top:1.5px dashed var(--line);margin-inline:-18px;padding:12px 18px 0}
+.foot strong{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:22px}
+.sv b{font-size:17px}
+.open{color:light-dark(var(--pine),#9ad8b6)}
+.tx button{padding:0 8px}
+
+
+/* list view rows are paper too, with the gift name in the title face */
+.li{box-shadow:0 10px 20px -18px var(--shadow)}
+.li .tag::after{display:none}
+.li .tag{padding-top:16px}
+.lsum .nm{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:17px}
+
+/* the one authored moment: a hung tag sways a little under the pointer */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .gifts:not(.list) .tag{transform-origin:50% 0}
+  .gifts:not(.list) .tag:hover:not(:focus-within){transform:rotate(-.6deg)}
+  .gifts:not(.list) .tag:nth-child(even):hover:not(:focus-within){transform:rotate(.6deg)}
+  .tag input:not([type=checkbox]):hover,.tag select:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+}
+
+/* "who are you?" is the first thing family sees: a big tag with big names */
+.pbox{position:relative;padding:44px 24px 24px;border-radius:20px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.pbox::before{content:"";position:absolute;top:16px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:rgba(10,25,18,.72);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 3px var(--brass)}
+.pbox::after{content:"";position:absolute;left:50%;top:-40px;width:3px;height:64px;margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(to bottom,var(--red) 0 4px,#fff 4px 7px)}
+.pbox h2{font-size:32px;margin:0}
+.pbox .chip{min-height:48px;font-size:17px;padding:0 18px}
+
+/* lower band: balances read like a ledger */
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+td.num{font-weight:600}
+
+/* compact bar: the same pine paper, slides down from the top once the big header is gone */
+.mini{position:fixed;top:0;left:0;right:0;z-index:8;color:#fff;padding:6px max(5vw,16px);box-shadow:0 12px 24px -16px rgba(0,0,0,.6);
+  transform:translateY(calc(-100% - 12px));visibility:hidden;transition:transform 340ms var(--ease-out),visibility 0s 340ms}
+.mini.show{transform:none;visibility:visible;transition:transform 340ms var(--ease-out),visibility 0s}
+.mini::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 12px 0,var(--pine) 10px,transparent 10.5px) 0 0/24px 10px repeat-x;pointer-events:none}
+.minirow{display:flex;align-items:center;gap:14px;min-height:48px}
+.mt{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:19px;white-space:nowrap}
+.mtot{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.mtot b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:20px;color:var(--yellow)}
+.mtot span{font-size:13px;opacity:.8}
+.mme{font-size:14px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
+.mme:empty{display:none}.mme.owe{background:var(--red)}.mme.get{background:#2f7a5a}
+.mini .lang{margin-left:auto}
+.totop{flex:none;width:44px;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:#fff;color:var(--pine)}
+/* the bar's contents arrive a beat after the bar itself */
+.mini .minirow>*{opacity:0;transform:translateY(-4px);transition:opacity 200ms ease,transform 300ms var(--ease-out)}
+.mini.show .minirow>*{opacity:1;transform:none;transition-delay:90ms}
+
+/* dropdowns: the open list follows the theme; header dropdowns are glass-on-pine instead of bright white */
+select option{background:var(--card);color:var(--ink)}
+.who-bar select,.via select{color-scheme:dark;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.who-bar select option,.via select option{background:var(--pine);color:#fff}
+@media(hover:hover) and (pointer:fine){.who-bar select:hover,.via select:hover{background:rgba(255,255,255,.17)}}
+.fsel{width:auto;min-width:min(100%,240px);background:var(--card);border-color:var(--fline)}
+.filters.fopen .frow:nth-child(4){transition-delay:120ms}
+
+/* prices are yellow: yellow text on dark surfaces, a yellow marker stroke under dark text on light paper */
+#total{color:var(--yellow)}
+.foot strong,.lsum .pr b,.sv b.num{color:var(--price-ink);background:linear-gradient(transparent 55%,var(--price-mark) 55% 90%,transparent 90%);padding:0 3px;border-radius:2px}
+.lsum .pr b{justify-self:end}.sv b.num{justify-self:start}
+.tx .amt{color:#3b2c00;background:linear-gradient(transparent 55%,#ffdf6e 55% 90%,transparent 90%);padding:0 3px}
+.tag input.num{color:var(--price-ink);background:light-dark(#fff1b5,transparent)}
+
+@media(max-width:600px){.mt,.mtot span{display:none}.minirow{gap:12px}.mme{font-size:13px;padding:4px 9px}.mini .lang button{font-size:0;gap:0;padding:0 7px}}
+@media(max-width:600px){.tag{padding-inline:14px}.foot{margin-inline:-14px;padding-inline:14px}.tx{padding-inline:20px}.gifts{gap:30px}}
+</style>
+
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -245,11 +382,11 @@ const ls={get:(k,d='')=>{try{return localStorage.getItem(k)??d}catch(e){return d
 
 /* ---------- i18n ---------- */
 const T={
- en:{title:'Who owes whom',sub:'Christmas 2026 · shared presents',iAm:'I am',previewAs:'Preview as',everyone:'Everyone (admin)',pickName:'Pick your name…',
+ en:{title:'Christmas Gifts 2026',sub:'Who owes whom · shared presents',forFilter:'Gift for…',youOwe:a=>`You owe ${a}`,youGet:a=>`You get back ${a}`,squareShort:'All square',toTop:'Back to top',iAm:'I am',previewAs:'Preview as',everyone:'Everyone (admin)',pickName:'Pick your name…',
   spent:'spent on shared gifts',giftsCount:'shared gifts',copy:'Copy summary',copied:'Copied ✓',blocked:'Copy blocked',backup:'Copy data backup',settle:'Settle up',fewest:'Fewest transfers',through:n=>`All through ${n}`,
   paidBtn:'Paid ✓',square:'All square. Nobody owes anything.',loading:'Loading…',you:'You',gifts:'Gifts',grid:'Grid',list:'List',filters:'Filters',addGift:'+ Add gift',newGift:'New gift',
   searchPh:'Search gifts or people…',status:'Status',involving:'Involving',anyone:'Anyone',hideOff:'Hide gifts not counted',clear:'Clear filters',showing:(a,b)=>`Showing ${a} of ${b} gifts`,noMatch:'No gifts match your search or filters.',
-  idea:'Speculation',planned:'Not ordered yet',ordered:'Ordered',gift:'Gift',price:'Price €',for:'🎁 For',paidBy:'💳 Paid by',link:'Link',openShop:'Open shop ↗',chipping:'Chipping in',count:'Count in totals',
+  idea:'Speculation',planned:'Not ordered yet',ordered:'Ordered',gift:'Gift',price:'Price €',for:'For',paidBy:'Paid by',link:'Link',openShop:'Open shop ↗',chipping:'Chipping in',count:'Count in totals',
   estimate:'Price estimate · optional',hiddenFrom:n=>`Hidden from ${n}`,hideFrom:'Hide this gift from (only you can see this)',each:(a,n)=>`<strong class="num">${a}</strong> each · ${n} ${n===1?'person':'people'}`,pickChip:'Pick who is chipping in',
   del:'Delete',delAgain:'Tap again to delete',secret:'Secret gift',secretFor:n=>`Secret gift for ${n}`,surprise:'The surprise is hidden from you',priceL:'Price',hidden:'Hidden',reveal:'Reveal price',hidePrice:'Hide price',nChip:n=>`${n} chipping in`,
   balances:'Balances',person:'Person',paid:'Paid',share:'Share',net:'Net',netHelp:'Net above zero means they get money back. Below zero means they owe.',handed:'Money already handed over',nothingHanded:'Nothing handed over yet.',add:'Add',
@@ -258,11 +395,11 @@ const T={
   saved:'Saved',saving:'Saving…',offline:'Only on this device',localNote:'Shared saving isn’t set up yet, so changes stay in this browser only.',unreach:'Could not reach the shared list. Check your connection and reload.',
   refused:c=>`Shared list refused access (${c}). Check the Firestore rules.`,saveFail:'Could not save that change. Check your connection and try again.',emptyList:'The list is empty.',
   sumHead:'🎄 Christmas gifts – who owes whom',sumAll:'All square!',sumPaidBy:'paid by',sumEach:'each',sumTotal:'Total'},
- hr:{title:'Tko kome duguje',sub:'Božić 2026 · zajednički pokloni',iAm:'Ja sam',previewAs:'Pregled kao',everyone:'Svi (admin)',pickName:'Odaberi svoje ime…',
+ hr:{title:'Božićni Pokloni 2026',sub:'Tko kome duguje · zajednički pokloni',forFilter:'Poklon za…',youOwe:a=>`Duguješ ${a}`,youGet:a=>`Dobivaš natrag ${a}`,squareShort:'Sve podmireno',toTop:'Na vrh',iAm:'Ja sam',previewAs:'Pregled kao',everyone:'Svi (admin)',pickName:'Odaberi svoje ime…',
   spent:'potrošeno na zajedničke poklone',giftsCount:'zajedničkih poklona',copy:'Kopiraj sažetak',copied:'Kopirano ✓',blocked:'Kopiranje blokirano',backup:'Kopiraj sigurnosnu kopiju',settle:'Podmirenje',fewest:'Što manje uplata',through:n=>`Sve preko: ${n}`,
   paidBtn:'Plaćeno ✓',square:'Sve je podmireno. Nitko nikome ne duguje.',loading:'Učitavanje…',you:'Ti',gifts:'Pokloni',grid:'Mreža',list:'Popis',filters:'Filteri',addGift:'+ Dodaj poklon',newGift:'Novi poklon',
   searchPh:'Traži poklone ili osobe…',status:'Status',involving:'Uključuje',anyone:'Bilo koga',hideOff:'Sakrij neuračunate poklone',clear:'Očisti filtere',showing:(a,b)=>`Prikazano ${a} od ${b} poklona`,noMatch:'Nijedan poklon ne odgovara pretrazi ili filterima.',
-  idea:'Ideja',planned:'Još nije naručeno',ordered:'Naručeno',gift:'Poklon',price:'Cijena €',for:'🎁 Za',paidBy:'💳 Platio/la',link:'Poveznica',openShop:'Otvori trgovinu ↗',chipping:'Sudjeluju',count:'Uračunaj u iznose',
+  idea:'Ideja',planned:'Još nije naručeno',ordered:'Naručeno',gift:'Poklon',price:'Cijena €',for:'Za',paidBy:'Platio/la',link:'Poveznica',openShop:'Otvori trgovinu ↗',chipping:'Sudjeluju',count:'Uračunaj u iznose',
   estimate:'Procjena cijene · neobavezno',hiddenFrom:n=>`Skriveno od: ${n}`,hideFrom:'Sakrij ovaj poklon od (vidiš samo ti)',each:(a,n)=>`<strong class="num">${a}</strong> po osobi · ${n} ${n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'osobe':'osoba'}`,pickChip:'Odaberi tko sudjeluje',
   del:'Obriši',delAgain:'Dodirni opet za brisanje',secret:'Tajni poklon',secretFor:n=>`Tajni poklon za: ${n}`,surprise:'Iznenađenje je skriveno od tebe',priceL:'Cijena',hidden:'Skriveno',reveal:'Prikaži cijenu',hidePrice:'Sakrij cijenu',nChip:n=>`Sudjeluje: ${n}`,
   balances:'Stanje',person:'Osoba',paid:'Platio/la',share:'Udio',net:'Saldo',netHelp:'Saldo iznad nule znači da osoba dobiva novac natrag. Ispod nule znači da duguje.',handed:'Već predan novac',nothingHanded:'Još ništa nije predano.',add:'Dodaj',
@@ -275,13 +412,16 @@ let lang=ls.get('xmas-lang','')||((navigator.language||'').toLowerCase().startsW
 const t=(k,...a)=>{const v=(T[lang]||T.en)[k]??T.en[k]??k;return typeof v==='function'?v(...a):v};
 let fmt;const setFmt=()=>{fmt=new Intl.NumberFormat(lang==='hr'?'hr-HR':'en-IE',{style:'currency',currency:'EUR'})};setFmt();
 const eur=c=>fmt.format(c/100);
+// display-only name translation: data keeps "Mom"/"Dad", Croatian UI shows "Mama"/"Tata"
+const NAMES={hr:{Mom:'Mama',Dad:'Tata'}};
+const nm=p=>NAMES[lang]?.[p]??p;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const statusOf=g=>g.status==='idea'?'idea':g.status==='planned'?'planned':'ordered';
 
 /* ---------- state ---------- */
 let empty=false,admin=false,userChecked=false,me=ls.get('xmas-me'),previewAs='';
-let view=ls.get('xmas-view','grid'),F={q:'',status:[],person:'',hideOff:false},fOpen=false;
+let view=ls.get('xmas-view','grid'),F={q:'',status:[],person:'',forWho:'',hideOff:false},fOpen=false,lastFc=0;
 const openRows=new Set(),revealed=new Set();
 const V=()=>admin?previewAs:me,adminView=()=>admin&&!previewAs,visible=g=>adminView()||!(g.hideFrom||[]).includes(V());
 let S={people:[],gifts:[],payments:[]},ref=null,local=false,loaded=false,st=null,armed=null;
@@ -319,42 +459,43 @@ const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const matches=g=>{
   if(F.hideOff&&g.included===false)return false;
   if(F.status.length&&!F.status.includes(statusOf(g)))return false;
-  if(F.person&&!((g.split||[]).includes(F.person)||g.payer===F.person||fold(g.for).includes(fold(F.person))))return false;
-  if(F.q){const q=fold(F.q),vis=visible(g);const hay=fold([vis?g.item:t('secret'),g.for,g.payer,...(g.split||[])].join(' '));if(!hay.includes(q))return false}
+  if(F.forWho&&(g.for||'').trim()!==F.forWho)return false;
+  if(F.person&&!((g.split||[]).includes(F.person)||g.payer===F.person||fold(g.for).includes(fold(F.person))||fold(g.for).includes(fold(nm(F.person)))))return false;
+  if(F.q){const q=fold(F.q),vis=visible(g),ppl=[g.for,g.payer,...(g.split||[])];const hay=fold([vis?g.item:t('secret'),...ppl,...ppl.map(nm)].join(' '));if(!hay.includes(q))return false}
   return true;
 };
-const fCount=()=>F.status.length+(F.person?1:0)+(F.hideOff?1:0);
+const fCount=()=>F.status.length+(F.person?1:0)+(F.forWho?1:0)+(F.hideOff?1:0);
 
 /* ---------- templates ---------- */
-const opts=sel=>S.people.map(p=>`<option${p===sel?' selected':''}>${esc(p)}</option>`).join('');
+const opts=sel=>S.people.map(p=>`<option value="${esc(p)}"${p===sel?' selected':''}>${esc(nm(p))}</option>`).join('');
 const splitOf=g=>(g.split||[]).filter(p=>S.people.includes(p));
 const footHtml=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100);return s.length?t('each',eur(pc/s.length),s.length):`<span class="neg">${t('pickChip')}</span>`};
 const pill=g=>`<span class="pill ${statusOf(g)}">${t(statusOf(g))}</span>`;
 const secretCard=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100),rv=revealed.has(g.id);
   return `<article class="tag secret ${statusOf(g)} ${g.included===false?'off':''}" data-g="${esc(g.id)}">
-    <div class="thead"><strong class="item">🤫 ${g.for?esc(t('secretFor',g.for)):t('secret')}</strong><span class="badge">${t('surprise')}</span></div>
-    <div class="row3"><div class="sv"><span>${t('paidBy')}</span><b>${esc(g.payer)}</b></div><div class="sv"><span>${t('status')}</span><b>${t(statusOf(g))}</b></div><div class="sv"><span>${t('priceL')}</span><b class="num">${rv?eur(pc):t('hidden')}</b></div></div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${s.map(p=>`<span class="chip ro">${esc(p)}</span>`).join('')}</div></div>
+    <div class="thead"><strong class="item">🤫 ${g.for?esc(t('secretFor',nm(g.for))):t('secret')}</strong><span class="badge">${t('surprise')}</span></div>
+    <div class="row3"><div class="sv"><span>${t('paidBy')}</span><b>${esc(nm(g.payer))}</b></div><div class="sv"><span>${t('status')}</span><b>${t(statusOf(g))}</b></div><div class="sv"><span>${t('priceL')}</span><b class="num">${rv?eur(pc):t('hidden')}</b></div></div>
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${s.map(p=>`<span class="chip ro">${esc(nm(p))}</span>`).join('')}</div></div>
     <div class="foot"><span>${rv?footHtml(g):esc(t('nChip',s.length))}</span><button type="button" data-reveal>${rv?t('hidePrice'):t('reveal')}</button></div>
   </article>`};
 const card=g=>{
   if(!visible(g))return secretCard(g);
   const s=splitOf(g),id=esc(g.id),st=statusOf(g);
   return `<article class="tag ${st} ${g.estimate?'est':''} ${g.included===false?'off':''}" data-g="${id}">
-    <div class="thead"><label class="inc"><input type="checkbox" id="inc-${id}" data-f="included"${g.included===false?'':' checked'}> ${t('count')}</label>${g.estimate?`<span class="badge">${t('estimate')}</span>`:''}${adminView()&&(g.hideFrom||[]).length?`<span class="badge">${esc(t('hiddenFrom',g.hideFrom.join(', ')))}</span>`:''}</div>
+    <div class="thead"><label class="inc"><input type="checkbox" id="inc-${id}" data-f="included"${g.included===false?'':' checked'}> ${t('count')}</label>${g.estimate?`<span class="badge">${t('estimate')}</span>`:''}${adminView()&&(g.hideFrom||[]).length?`<span class="badge">${esc(t('hiddenFrom',g.hideFrom.map(nm).join(', ')))}</span>`:''}</div>
     <div class="row"><label>${t('gift')}<input class="item" id="item-${id}" data-f="item" value="${esc(g.item)}"></label>
     <label>${t('price')}<input class="num" id="price-${id}" data-f="price" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(g.price)}"></label></div>
     <div class="row3"><label class="key">${t('for')}<input id="for-${id}" data-f="for" value="${esc(g.for)}"></label>
     <label class="key">${t('paidBy')}<select id="payer-${id}" data-f="payer">${opts(g.payer)}</select></label>
     <label>${t('status')}<select id="status-${id}" data-f="status">${['idea','planned','ordered'].map(v=>`<option value="${v}"${st===v?' selected':''}>${t(v)}</option>`).join('')}</select></label></div>
     <div class="lrow"><label>${t('link')}<input id="link-${id}" data-f="link" type="url" inputmode="url" placeholder="https://" value="${esc(g.link)}"></label>${/^https:\/\//.test(g.link||'')?`<a class="open" href="${esc(g.link)}" target="_blank" rel="noopener">${t('openShop')}</a>`:''}</div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip" data-chip="${esc(p)}" aria-pressed="${s.includes(p)}">${esc(p)}</button>`).join('')}</div></div>
-    ${adminView()?`<div class="hidbox"><div class="muted" style="margin-bottom:6px">${t('hideFrom')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip hide" data-hide="${esc(p)}" aria-pressed="${(g.hideFrom||[]).includes(p)}">${esc(p)}</button>`).join('')}</div></div>`:''}
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip" data-chip="${esc(p)}" aria-pressed="${s.includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>
+    ${adminView()?`<div class="hidbox"><div class="muted" style="margin-bottom:6px">${t('hideFrom')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip hide" data-hide="${esc(p)}" aria-pressed="${(g.hideFrom||[]).includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>`:''}
     <div class="foot"><span>${footHtml(g)}</span>${adminView()?`<button type="button" class="del" data-del>${armed===g.id?t('delAgain'):t('del')}</button>`:''}</div>
   </article>`};
 const sumHtml=g=>{const vis=visible(g),s=splitOf(g),pc=Math.round((+g.price||0)*100),showP=vis||revealed.has(g.id);
   const name=vis?esc(g.item):'🤫 '+t('secret');
-  return `<span class="t"><span class="nm">${name}</span><span class="meta">${g.for?`→ <b>${esc(g.for)}</b> · `:''}${esc(g.payer)}</span></span>${pill(g)}<span class="pr"><b class="num">${showP?eur(pc):t('hidden')}</b><span class="num">${showP&&s.length?eur(pc/s.length)+' · '+s.length+'×':''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`};
+  return `<span class="t"><span class="nm">${name}</span><span class="meta">${g.for?`→ <b>${esc(nm(g.for))}</b> · `:''}${esc(nm(g.payer))}</span></span>${pill(g)}<span class="pr"><b class="num">${showP?eur(pc):t('hidden')}</b><span class="num">${showP&&s.length?eur(pc/s.length)+' · '+s.length+'×':''}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`};
 const row=g=>{const o=openRows.has(g.id);return `<div class="li ${o?'openrow':''} ${g.estimate?'est':''} ${g.included===false?'off':''}" data-row="${esc(g.id)}"><button type="button" class="lsum" data-open="${esc(g.id)}" aria-expanded="${o}">${sumHtml(g)}</button>${o?card(g):''}</div>`};
 
 /* ---------- render ---------- */
@@ -365,21 +506,30 @@ function staticText(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
 }
 function render(full=true){
-  const R=compute(),you=n=>(!adminView()&&n===V())?t('you'):n;
+  const R=compute(),you=n=>(!adminView()&&n===V())?t('you'):nm(n);
   const va=$('#viewAs');if(document.activeElement!==va){va.innerHTML=`<option value="">${admin?t('everyone'):t('pickName')}</option>`+opts(V());va.value=V()}
-  const vs=$('#via');if(document.activeElement!==vs){vs.innerHTML=`<option value="">${t('fewest')}</option>`+S.people.map(p=>`<option value="${esc(p)}"${p===S.settleVia?' selected':''}>${esc(t('through',p))}</option>`).join('')}
+  const vs=$('#via');if(document.activeElement!==vs){vs.innerHTML=`<option value="">${t('fewest')}</option>`+S.people.map(p=>`<option value="${esc(p)}"${p===S.settleVia?' selected':''}>${esc(t('through',nm(p)))}</option>`).join('')}
   $('#viaBox').hidden=!adminView();$('#exportBtn').hidden=!adminView();$('#peopleBox').hidden=!adminView();
   $('#viewLbl').textContent=admin?t('previewAs'):t('iAm');
   $('#pick').hidden=!(loaded&&userChecked&&!admin&&!me);
-  $('#pickNames').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(p)}</button>`).join('');
+  $('#pickNames').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(nm(p))}</button>`).join('');
   $('#total').textContent=eur(R.total);$('#count').textContent=R.count;
+  // compact bar: total, gift count (admin) or the viewer's own balance
+  $('#mTotal').textContent=eur(R.total);$('#mCount').textContent=adminView()?`${R.count} · ${t('giftsCount')}`:'';
+  const mn=!adminView()&&V()?R.net[V()]:null;$('#mMe').textContent=mn==null?'':mn<-1?t('youOwe',eur(-mn)):mn>1?t('youGet',eur(mn)):t('squareShort');
+  $('#mMe').className='mme '+(mn==null?'':mn<-1?'owe':mn>1?'get':'');$('#toTop').setAttribute('aria-label',t('toTop'));
   $('#tx').innerHTML=!loaded?`<li><span class="who">${t('loading')}</span></li>`:R.tx.length?R.tx.map((x,k)=>`<li><span class="who">${esc(you(x.from))}<span class="arr">→</span>${esc(you(x.to))}</span><span class="amt num">${eur(x.c)}</span><button type="button" data-paid="${k}">${t('paidBtn')}</button></li>`).join(''):`<li><span class="who">${t('square')}</span></li>`;
   // toolbar
   $('#seg').dataset.v=view;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
-  const fc=fCount();$('#fcnt').hidden=!fc;$('#fcnt').textContent=fc;
+  const fc=fCount(),cnt=$('#fcnt');cnt.hidden=!fc;cnt.textContent=fc;$('#filters').classList.toggle('on',!!fc);
+  if(fc!==lastFc){cnt.classList.remove('pop');void cnt.offsetWidth;cnt.classList.add('pop');lastFc=fc} // restart the pop animation
   $('#fStatus').innerHTML=['idea','planned','ordered'].map(v=>`<button type="button" class="chip" data-fs="${v}" aria-pressed="${F.status.includes(v)}">${t(v)}</button>`).join('');
-  const fp=$('#fPerson');if(document.activeElement!==fp){fp.innerHTML=`<option value="">${t('anyone')}</option>`+opts(F.person);fp.value=F.person}
+  $('#fPeople').innerHTML=[['',t('anyone')],...S.people.map(p=>[p,nm(p)])].map(([v,l])=>`<button type="button" class="chip" data-fp="${esc(v)}" aria-pressed="${F.person===v}">${esc(l)}</button>`).join('');
   $('#fHideOff').checked=F.hideOff;
+  // "Gift for…": every distinct recipient typed on a gift ("for" is free text, so Ratko and "Ratko's family" are separate)
+  const ff=$('#fFor');if(document.activeElement!==ff){const fors=[...new Set(S.gifts.map(g=>(g.for||'').trim()).filter(Boolean))].sort((a,b)=>nm(a).localeCompare(nm(b),lang));
+    if(F.forWho&&!fors.includes(F.forWho))F.forWho='';
+    ff.innerHTML=`<option value="">${t('anyone')}</option>`+fors.map(f=>`<option value="${esc(f)}"${f===F.forWho?' selected':''}>${esc(nm(f))}</option>`).join('')}
   // gifts
   const all=[...S.gifts.filter(g=>!g.estimate),...S.gifts.filter(g=>g.estimate)],shown=all.filter(matches);
   const filtering=F.q||fc;
@@ -393,11 +543,11 @@ function render(full=true){
       :!shown.length?`<div class="empty">${t('noMatch')}</div>`
       :shown.map(view==='list'?row:card).join('');
   }
-  $('#bal').innerHTML=S.people.map(p=>`<tr><td>${esc(p)}</td><td class="num">${eur(Math.round(R.paid[p]))}</td><td class="num">${eur(Math.round(R.share[p]))}</td><td class="num ${R.net[p]>1?'pos':R.net[p]<-1?'neg':''}">${eur(R.net[p])}</td></tr>`).join('');
+  $('#bal').innerHTML=S.people.map(p=>`<tr><td>${esc(nm(p))}</td><td class="num">${eur(Math.round(R.paid[p]))}</td><td class="num">${eur(Math.round(R.share[p]))}</td><td class="num ${R.net[p]>1?'pos':R.net[p]<-1?'neg':''}">${eur(R.net[p])}</td></tr>`).join('');
   const pays=adminView()?S.payments:S.payments.filter(x=>x.from===V()||x.to===V());
   $('#pays').innerHTML=pays.length?pays.map(x=>`<li><span>${esc(you(x.from))} → ${esc(you(x.to))} <span class="muted">${esc(x.date||'')}</span></span><span class="num">${eur(Math.round((+x.amount||0)*100))}</span><button type="button" class="del" data-unpay="${esc(x.id)}" aria-label="✕">✕</button></li>`).join(''):`<li class="muted">${t('nothingHanded')}</li>`;
   const pf=$('#pFrom').value,pt=$('#pTo').value;$('#pFrom').innerHTML=opts(pf);$('#pTo').innerHTML=opts(pt||S.people[0]);
-  $('#people').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-rm="${esc(p)}" aria-label="✕ ${esc(p)}">${esc(p)} ✕</button>`).join('');
+  $('#people').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-rm="${esc(p)}" aria-label="✕ ${esc(nm(p))}">${esc(nm(p))} ✕</button>`).join('');
 }
 let noteK=null,noteA=[];const note=(k,...a)=>{noteK=k;noteA=a;$('#note').textContent=k?t(k,...a):''};
 const setSync=s=>{$('#sync').dataset.s=s;$('#syncTxt').textContent=t(s)};
@@ -417,8 +567,8 @@ document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='via'){S.settleVia=e.target.value;save();return}
   if(id==='viewAs'){const v=e.target.value;if(admin)previewAs=v;else{me=v;ls.set('xmas-me',v)}render();return}
-  if(id==='fPerson'){F.person=e.target.value;render();return}
   if(id==='fHideOff'){F.hideOff=e.target.checked;render();return}
+  if(id==='fFor'){F.forWho=e.target.value;render();return}
   const tg=e.target,f=tg.dataset.f;if(!f)return;const g=gift(tg);if(!g)return;
   g[f]=f==='included'?tg.checked:f==='price'?Math.max(0,Math.round((parseFloat(tg.value)||0)*100)/100):tg.value;save(false);
 });
@@ -428,8 +578,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.lang){lang=d.lang;ls.set('xmas-lang',lang);setFmt();staticText();setSync($('#sync').dataset.s);if(noteK)note(noteK,...noteA);render();return}
   if(d.view){view=d.view;ls.set('xmas-view',view);render();return}
-  if(b.id==='fbtn'){fOpen=!fOpen;$('#fpanel').classList.toggle('open',fOpen);b.setAttribute('aria-expanded',fOpen);return}
-  if(b.id==='fClear'){F={q:F.q,status:[],person:'',hideOff:false};render();return}
+  if(b.id==='fbtn'){fOpen=!fOpen;$('#filters').classList.toggle('fopen',fOpen);b.setAttribute('aria-expanded',fOpen);return}
+  if(d.fp!==undefined){F.person=F.person===d.fp?'':d.fp;render();return}
+  if(b.id==='fClear'){F={q:F.q,status:[],person:'',forWho:'',hideOff:false};render();return}
   if(d.fs){F.status=F.status.includes(d.fs)?F.status.filter(x=>x!==d.fs):[...F.status,d.fs];render();return}
   if(d.open){openRows.has(d.open)?openRows.delete(d.open):openRows.add(d.open);render();return}
   if(b.id==='impBtn'){try{const n=norm(JSON.parse($('#imp').value));if(!n.people.length)throw 0;S=n;empty=false;save()}catch(err){note('badImport')}return}
@@ -441,17 +592,24 @@ document.addEventListener('click',e=>{
   else if(d.paid!==undefined){const x=compute().tx[+d.paid];if(x){S.payments.push({id:uid(),from:x.from,to:x.to,amount:x.c/100,date:today()});save()}}
   else if(d.unpay){S.payments=S.payments.filter(x=>x.id!==d.unpay);save()}
   else if(d.rm){const p=d.rm;
-    if(S.gifts.some(g=>g.payer===p)||S.payments.some(x=>x.from===p||x.to===p)){$('#pmsg').textContent=t('keepPerson',p);return}
+    if(S.gifts.some(g=>g.payer===p)||S.payments.some(x=>x.from===p||x.to===p)){$('#pmsg').textContent=t('keepPerson',nm(p));return}
     S.people=S.people.filter(x=>x!==p);S.gifts.forEach(g=>g.split=(g.split||[]).filter(x=>x!==p));$('#pmsg').textContent='';save()}
 });
-$('#addGift').addEventListener('click',()=>{const g={id:uid(),item:t('newGift'),for:'',price:0,payer:V()||S.people[0]||'',split:[...S.people],status:'idea'};S.gifts.unshift(g);openRows.add(g.id);F={q:'',status:[],person:'',hideOff:false};$('#q').value='';save();setTimeout(()=>{const i=document.getElementById('item-'+g.id);if(i){i.focus();i.select()}},0)});
+$('#addGift').addEventListener('click',()=>{const g={id:uid(),item:t('newGift'),for:'',price:0,payer:V()||S.people[0]||'',split:[...S.people],status:'idea'};S.gifts.unshift(g);openRows.add(g.id);F={q:'',status:[],person:'',forWho:'',hideOff:false};$('#q').value='';save();setTimeout(()=>{const i=document.getElementById('item-'+g.id);if(i){i.focus();i.select()}},0)});
 $('#payform').addEventListener('submit',e=>{e.preventDefault();const a=Math.round((parseFloat($('#pAmt').value)||0)*100)/100,f=$('#pFrom').value,to=$('#pTo').value;if(!a||!f||!to||f===to)return;S.payments.push({id:uid(),from:f,to,amount:a,date:today()});$('#pAmt').value='';save()});
 $('#pform').addEventListener('submit',e=>{e.preventDefault();const n=$('#pName').value.trim();if(n&&!S.people.includes(n)){S.people.push(n);$('#pName').value='';save()}});
 const flash=(btn,ok,key)=>{btn.textContent=ok?t('copied'):t('blocked');setTimeout(()=>btn.textContent=t(key),1800)};
 $('#exportBtn').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(JSON.stringify(S));flash(b,1,'backup')}catch(x){flash(b,0,'backup')}});
 $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;
-  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${x.from} → ${x.to}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+g.for:''):t('secret')+(g.for?' → '+g.for:'')}: ${eur(pc)}, ${t('sumPaidBy')} ${g.payer}${n?`, ${eur(Math.round(pc/n))} ${t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
+  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${nm(x.from)} → ${nm(x.to)}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+nm(g.for):''):t('secret')+(g.for?' → '+nm(g.for):'')}: ${eur(pc)}, ${t('sumPaidBy')} ${nm(g.payer)}${n?`, ${eur(Math.round(pc/n))} ${t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
   try{await navigator.clipboard.writeText(txt);flash(b,1,'copy')}catch(x){flash(b,0,'copy')}});
+
+/* ---------- compact bar ---------- */
+// copy the language switch into the bar; the click handler and staticText() work on every [data-lang] button
+$('#miniLang').replaceWith(document.querySelector('.top .lang').cloneNode(true));
+$('#toTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+// show the bar once the big header is out of view (IntersectionObserver = no scroll-event maths)
+new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;$('#mini').classList.toggle('show',on);$('#mini').inert=!on},{rootMargin:'-40px 0px 0px 0px'}).observe(document.querySelector('.top'));
 
 /* ---------- boot ---------- */
 function fallback(msg){

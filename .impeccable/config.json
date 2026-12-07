@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-07T03:18:14.948Z",
+        "reason": "Project decision: CLAUDE.md pins Young Serif (titles) + Inter (body) as the app's type system"
+      }
+    ]
+  }
+}
