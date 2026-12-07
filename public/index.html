@@ -101,9 +101,9 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
   <strong class="mt" data-i="title">Christmas Gifts 2026</strong>
   <span class="mtot"><b id="mTotal" class="num"></b><span id="mCount"></span></span>
   <span class="mme" id="mMe"></span>
-  <span id="miniLang"></span>
-  <button type="button" class="totop" id="toTop"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div></div>
+<!-- floating "back to top" button, bottom right above Netlify's badge; appears together with the compact bar -->
+<button type="button" class="totop" id="toTop" inert><svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4 8.5 9 3.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <style>
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
@@ -345,8 +345,11 @@ td.num{font-weight:600}
 .mtot span{font-size:13px;opacity:.8}
 .mme{font-size:14px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);white-space:nowrap}
 .mme:empty{display:none}.mme.owe{background:var(--red)}.mme.get{background:#2f7a5a}
-.mini .lang{margin-left:auto}
-.totop{flex:none;width:44px;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:#fff;color:var(--pine)}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cream);color:var(--pine);
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.55),0 0 0 3px var(--brass);opacity:0;transform:scale(.85) translateY(8px);visibility:hidden;
+  transition:opacity 200ms ease,transform 280ms var(--ease-out),visibility 0s 280ms}
+.totop.show{opacity:1;transform:none;visibility:visible;transition:opacity 200ms ease,transform 280ms var(--ease-out),visibility 0s}
+.totop.show:active{transform:scale(.94)}
 /* the bar's contents arrive a beat after the bar itself */
 .mini .minirow>*{opacity:0;transform:translateY(-4px);transition:opacity 200ms ease,transform 300ms var(--ease-out)}
 .mini.show .minirow>*{opacity:1;transform:none;transition-delay:90ms}
@@ -366,7 +369,7 @@ select option{background:var(--card);color:var(--ink)}
 .tx .amt{color:#3b2c00;background:linear-gradient(transparent 55%,#ffdf6e 55% 90%,transparent 90%);padding:0 3px}
 .tag input.num{color:var(--price-ink);background:light-dark(#fff1b5,transparent)}
 
-@media(max-width:600px){.mt,.mtot span{display:none}.minirow{gap:12px}.mme{font-size:13px;padding:4px 9px}.mini .lang button{font-size:0;gap:0;padding:0 7px}}
+@media(max-width:600px){.mt,.mtot span{display:none}.minirow{gap:12px}.mme{font-size:13px;padding:4px 9px}}
 @media(max-width:600px){.tag{padding-inline:14px}.foot{margin-inline:-14px;padding-inline:14px}.tx{padding-inline:20px}.gifts{gap:30px}}
 </style>
 
@@ -605,11 +608,9 @@ $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;
   try{await navigator.clipboard.writeText(txt);flash(b,1,'copy')}catch(x){flash(b,0,'copy')}});
 
 /* ---------- compact bar ---------- */
-// copy the language switch into the bar; the click handler and staticText() work on every [data-lang] button
-$('#miniLang').replaceWith(document.querySelector('.top .lang').cloneNode(true));
 $('#toTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 // show the bar once the big header is out of view (IntersectionObserver = no scroll-event maths)
-new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;$('#mini').classList.toggle('show',on);$('#mini').inert=!on},{rootMargin:'-40px 0px 0px 0px'}).observe(document.querySelector('.top'));
+new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;for(const el of [$('#mini'),$('#toTop')]){el.classList.toggle('show',on);el.inert=!on}},{rootMargin:'-40px 0px 0px 0px'}).observe(document.querySelector('.top'));
 
 /* ---------- boot ---------- */
 function fallback(msg){
