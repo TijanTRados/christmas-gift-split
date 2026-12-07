@@ -83,7 +83,7 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
       </div>
     </div>
   </div>
-  <div class="who-bar"><label for="viewAs" id="viewLbl"></label><select id="viewAs"></select></div>
+  <div class="who-bar"><label for="viewAs" id="viewLbl"></label><select id="viewAs"></select><strong id="meName" class="mename" hidden></strong></div>
   <div class="slip">
     <div><ul class="tx" id="tx"></ul></div>
     <div class="stat">
@@ -192,7 +192,8 @@ input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;bac
 @media(hover:hover) and (pointer:fine){.tag:hover,.li:hover{border-color:color-mix(in srgb,var(--pine2) 45%,var(--line))}.chip:hover{border-color:var(--pine2)}}
 @media(max-width:600px){.row3{grid-template-columns:1fr 1fr}.row3 label:last-child{grid-column:1/-1}.lsum{grid-template-columns:minmax(0,1fr) auto 18px}.lsum .pill{display:none}}
 </style>
-<div id="pick" class="pick" hidden><div class="pbox"><h2 data-i="whoAreYou">Who are you?</h2><p data-i="pickText"></p><div class="chips" id="pickNames"></div></div></div>
+<!-- name picker (no personal links yet) or the "use your personal link" gate; filled in render() -->
+<div id="pick" class="pick" hidden><div class="pbox"><h2 id="pickH"></h2><p id="pickP"></p><p class="warn" id="pickW"></p><div class="chips" id="pickNames"></div></div></div>
 <main class="band"><div class="wrap">
   <div class="bar">
     <h2 data-i="gifts">Gifts</h2>
@@ -251,7 +252,8 @@ th{font-size:13px;color:var(--muted);font-weight:600}
     <div id="peopleBox"><h2 style="margin-top:28px" data-i="people">People</h2>
     <div class="people" id="people"></div>
     <form class="pform" id="pform"><input id="pName" data-ip="addName" aria-label="New person"><button type="submit" data-i="add">Add</button></form>
-    <p class="muted" id="pmsg"></p></div>
+    <p class="muted" id="pmsg"></p>
+    <h3 class="lh" data-i="links">Personal links</h3><p class="muted" data-i="linksHelp"></p><ul class="links" id="links"></ul></div>
   </div>
 </div></section>
 
@@ -362,6 +364,31 @@ select option{background:var(--card);color:var(--ink)}
 .fsel{width:auto;min-width:min(100%,240px);background:var(--card);border-color:var(--fline)}
 .filters.fopen .frow:nth-child(4){transition-delay:120ms}
 
+/* share chips: a chipping-in person is one pine pill with two halves: name (+1 share) and − (one share less) */
+.chip.on{display:inline-flex;align-items:stretch;padding:0;background:var(--pine2);border-color:var(--pine2);color:#fff;overflow:hidden}
+.chip.on button{min-height:38px;border:0;background:transparent;color:inherit;border-radius:0}
+.chip.on .cinc{padding:0 10px 0 14px;font-weight:500}
+.chip.on .cinc b{font-weight:700;color:var(--yellow)}
+.chip.on .cdec{width:40px;padding:0;border-left:1px solid rgba(255,255,255,.28);font-size:18px;line-height:1}
+.chip.on button:active{transform:none;background:rgba(255,255,255,.14)}
+@media(hover:hover) and (pointer:fine){.chip.on button:hover{background:rgba(255,255,255,.12)}}
+.chip.ro b{color:var(--yellow)}
+.tag .hint{text-transform:none;letter-spacing:0;font-weight:400}
+
+/* picker + gate: an opaque pine page, so nobody sees the gifts behind it */
+.pick{background:var(--pine)}
+body.gated .top,body.gated main,body.gated section.band,body.gated .mini,body.gated .totop{display:none}
+.pbox .warn{margin:0;padding:10px 12px;border-radius:12px;background:light-dark(#fff3f0,#2a1618);color:light-dark(#9b2328,#ffb3b5);font-weight:600;font-size:15px}
+.pbox .warn:empty{display:none}
+.mename{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:22px}
+
+/* admin: personal links */
+.lh{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:20px;margin:28px 0 4px}
+.links{list-style:none;margin:10px 0 0;padding:0}
+.links li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:6px 0}
+.links li span{flex:1;font-weight:600;min-width:90px}
+.links .ghostbtn{background:transparent;border-color:transparent;color:var(--muted);font-size:14px}
+
 /* prices are yellow: yellow text on dark surfaces, a yellow marker stroke under dark text on light paper */
 #total{color:var(--yellow)}
 .foot strong,.lsum .pr b,.sv b.num{color:var(--price-ink);background:linear-gradient(transparent 55%,var(--price-mark) 55% 90%,transparent 90%);padding:0 3px;border-radius:2px}
@@ -384,8 +411,12 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get:(k,d='')=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- i18n ---------- */
+const osoba=n=>n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'osobe':'osoba'; // Croatian plural: 1 osoba, 2–4 osobe, 5+ osoba
 const T={
- en:{title:'Christmas Gifts 2026',sub:'Who owes whom · shared presents',forFilter:'Gift for…',youOwe:a=>`You owe ${a}`,youGet:a=>`You get back ${a}`,squareShort:'All square',toTop:'Back to top',iAm:'I am',previewAs:'Preview as',everyone:'Everyone (admin)',pickName:'Pick your name…',
+ en:{title:'Christmas Gifts 2026',sub:'Who owes whom · shared presents',forFilter:'Gift for…',youOwe:a=>`You owe ${a}`,youGet:a=>`You get back ${a}`,squareShort:'All square',toTop:'Back to top',
+  pickWarn:'Don’t look as someone else, or you’ll spoil your own surprise!',gateTitle:'Merry Christmas!',gateText:'This family gift list opens with your own personal link. Ask Tijan for yours.',badKey:'This link no longer works. Ask Tijan for a new one.',
+  links:'Personal links',linksHelp:'Send each person their own link. It opens the list as them, with no name picker. Once any link exists, the plain address asks for a personal link.',copyLink:'Copy link',newLink:'New link',newLinkAgain:'Tap again: the old link stops working',
+  chipHint:'tap a name again for an extra share',eachShare:(a,n,m)=>`<strong class="num">${a}</strong> per share · ${n} ${n===1?'person':'people'} · ${m} shares`,sumPerShare:'per share',moreShare:n=>`One more share for ${n}`,lessShare:n=>`One share less for ${n}`,iAm:'I am',previewAs:'Preview as',everyone:'Everyone (admin)',pickName:'Pick your name…',
   spent:'spent on shared gifts',giftsCount:'shared gifts',copy:'Copy summary',copied:'Copied ✓',blocked:'Copy blocked',backup:'Copy data backup',settle:'Settle up',fewest:'Fewest transfers',through:n=>`All through ${n}`,
   paidBtn:'Paid ✓',square:'All square. Nobody owes anything.',loading:'Loading…',you:'You',gifts:'Gifts',grid:'Grid',list:'List',filters:'Filters',addGift:'+ Add gift',newGift:'New gift',
   searchPh:'Search gifts or people…',status:'Status',involving:'Involving',anyone:'Anyone',hideOff:'Hide gifts not counted',clear:'Clear filters',showing:(a,b)=>`Showing ${a} of ${b} gifts`,noMatch:'No gifts match your search or filters.',
@@ -398,7 +429,10 @@ const T={
   saved:'Saved',saving:'Saving…',offline:'Only on this device',localNote:'Shared saving isn’t set up yet, so changes stay in this browser only.',unreach:'Could not reach the shared list. Check your connection and reload.',
   refused:c=>`Shared list refused access (${c}). Check the Firestore rules.`,saveFail:'Could not save that change. Check your connection and try again.',emptyList:'The list is empty.',
   sumHead:'🎄 Christmas gifts – who owes whom',sumAll:'All square!',sumPaidBy:'paid by',sumEach:'each',sumTotal:'Total'},
- hr:{title:'Božićni Pokloni 2026',sub:'Tko kome duguje · zajednički pokloni',forFilter:'Poklon za…',youOwe:a=>`Duguješ ${a}`,youGet:a=>`Dobivaš natrag ${a}`,squareShort:'Sve podmireno',toTop:'Na vrh',iAm:'Ja sam',previewAs:'Pregled kao',everyone:'Svi (admin)',pickName:'Odaberi svoje ime…',
+ hr:{title:'Božićni Pokloni 2026',sub:'Tko kome duguje · zajednički pokloni',forFilter:'Poklon za…',youOwe:a=>`Duguješ ${a}`,youGet:a=>`Dobivaš natrag ${a}`,squareShort:'Sve podmireno',toTop:'Na vrh',
+  pickWarn:'Nemoj gledati kao drugi jer ćeš si upropastiti iznenađenje!',gateTitle:'Sretan Božić!',gateText:'Ovaj obiteljski popis poklona otvara se tvojim osobnim linkom. Zatraži svoj od Tijana.',badKey:'Ovaj link više ne vrijedi. Zatraži novi od Tijana.',
+  links:'Osobni linkovi',linksHelp:'Pošalji svakome njegov link. Otvara popis kao ta osoba, bez biranja imena. Čim postoji ijedan link, obična adresa traži osobni link.',copyLink:'Kopiraj link',newLink:'Novi link',newLinkAgain:'Dodirni opet: stari link prestaje vrijediti',
+  chipHint:'dodirni ime opet za dodatni udio',eachShare:(a,n,m)=>`<strong class="num">${a}</strong> po udjelu · ${n} ${osoba(n)} · ${m} ${m===1?'udio':'udjela'}`,sumPerShare:'po udjelu',moreShare:n=>`Još jedan udio: ${n}`,lessShare:n=>`Jedan udio manje: ${n}`,iAm:'Ja sam',previewAs:'Pregled kao',everyone:'Svi (admin)',pickName:'Odaberi svoje ime…',
   spent:'potrošeno na zajedničke poklone',giftsCount:'zajedničkih poklona',copy:'Kopiraj sažetak',copied:'Kopirano ✓',blocked:'Kopiranje blokirano',backup:'Kopiraj sigurnosnu kopiju',settle:'Podmirenje',fewest:'Što manje uplata',through:n=>`Sve preko: ${n}`,
   paidBtn:'Plaćeno ✓',square:'Sve je podmireno. Nitko nikome ne duguje.',loading:'Učitavanje…',you:'Ti',gifts:'Pokloni',grid:'Mreža',list:'Popis',filters:'Filteri',addGift:'+ Dodaj poklon',newGift:'Novi poklon',
   searchPh:'Traži poklone ili osobe…',status:'Status',involving:'Uključuje',anyone:'Bilo koga',hideOff:'Sakrij neuračunate poklone',clear:'Očisti filtere',showing:(a,b)=>`Prikazano ${a} od ${b} poklona`,noMatch:'Nijedan poklon ne odgovara pretrazi ili filterima.',
@@ -427,8 +461,19 @@ let empty=false,admin=false,userChecked=false,me=ls.get('xmas-me'),previewAs='';
 let view=ls.get('xmas-view','grid'),F={q:'',status:[],person:'',forWho:'',hideOff:false},fOpen=false,lastFc=0;
 const openRows=new Set(),revealed=new Set();
 const V=()=>admin?previewAs:me,adminView=()=>admin&&!previewAs,visible=g=>adminView()||!(g.hideFrom||[]).includes(V());
-let S={people:[],gifts:[],payments:[]},ref=null,local=false,loaded=false,st=null,armed=null;
-const norm=d0=>{let d=null;try{d=JSON.parse(JSON.stringify(d0??null))}catch(e){}return{settleVia:typeof d?.settleVia==='string'?d.settleVia:'',people:Array.isArray(d?.people)?d.people.map(String):[],gifts:Array.isArray(d?.gifts)?d.gifts:[],payments:Array.isArray(d?.payments)?d.payments:[]}};
+let S={people:[],gifts:[],payments:[],links:{}},ref=null,local=false,loaded=false,st=null,armed=null;
+const norm=d0=>{let d=null;try{d=JSON.parse(JSON.stringify(d0??null))}catch(e){}return{settleVia:typeof d?.settleVia==='string'?d.settleVia:'',people:Array.isArray(d?.people)?d.people.map(String):[],gifts:Array.isArray(d?.gifts)?d.gifts:[],payments:Array.isArray(d?.payments)?d.payments:[],
+  links:d?.links&&typeof d.links==='object'&&!Array.isArray(d.links)?Object.fromEntries(Object.entries(d.links).filter(([k,v])=>typeof v==='string'&&v)):{}}};
+
+/* ---------- personal links ----------
+   S.links = { "Lena": "k7f3q9x2m1", ... }. A link is ?k=TOKEN. Opening it stores the token in this browser
+   (localStorage 'xmas-key') and locks the page to that person. Honour-system privacy: it stops casual peeking,
+   but the shared data is still readable by anyone who digs into the page. */
+let armedLink=null;
+const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,12);
+const linkUrl=p=>location.origin+location.pathname+'?k='+S.links[p];
+const hasLinks=()=>Object.keys(S.links||{}).some(p=>S.people.includes(p));
+const keyName=()=>{const k=ls.get('xmas-key');return k?Object.keys(S.links||{}).find(p=>S.links[p]===k&&S.people.includes(p))||'':''};
 
 /* ---------- maths ---------- */
 function compute(){
@@ -472,14 +517,20 @@ const fCount=()=>F.status.length+(F.person?1:0)+(F.forWho?1:0)+(F.hideOff?1:0);
 /* ---------- templates ---------- */
 const opts=sel=>S.people.map(p=>`<option value="${esc(p)}"${p===sel?' selected':''}>${esc(nm(p))}</option>`).join('');
 const splitOf=g=>(g.split||[]).filter(p=>S.people.includes(p));
-const footHtml=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100);return s.length?t('each',eur(pc/s.length),s.length):`<span class="neg">${t('pickChip')}</span>`};
+const shares=(s,p)=>s.filter(x=>x===p).length;
+const uniq=s=>[...new Set(s)];
+// not chipping in: a plain chip (tap = 1 share). Chipping in: name (tap = one more share, shows ×n) + a − button (one less)
+const shareChip=(s,p)=>{const n=shares(s,p),e=esc(p),l=esc(nm(p));
+  return n?`<span class="chip on"><button type="button" class="cinc" data-inc="${e}" aria-label="${esc(t('moreShare',nm(p)))}">${l}${n>1?` <b>×${n}</b>`:''}</button><button type="button" class="cdec" data-dec="${e}" aria-label="${esc(t('lessShare',nm(p)))}">−</button></span>`
+    :`<button type="button" class="chip" data-inc="${e}" aria-pressed="false">${l}</button>`};
+const footHtml=g=>{const s=splitOf(g),u=uniq(s).length,pc=Math.round((+g.price||0)*100);return !s.length?`<span class="neg">${t('pickChip')}</span>`:s.length===u?t('each',eur(pc/s.length),u):t('eachShare',eur(pc/s.length),u,s.length)};
 const pill=g=>`<span class="pill ${statusOf(g)}">${t(statusOf(g))}</span>`;
 const secretCard=g=>{const s=splitOf(g),pc=Math.round((+g.price||0)*100),rv=revealed.has(g.id);
   return `<article class="tag secret ${statusOf(g)} ${g.included===false?'off':''}" data-g="${esc(g.id)}">
     <div class="thead"><strong class="item">🤫 ${g.for?esc(t('secretFor',nm(g.for))):t('secret')}</strong><span class="badge">${t('surprise')}</span></div>
     <div class="row3"><div class="sv"><span>${t('paidBy')}</span><b>${esc(nm(g.payer))}</b></div><div class="sv"><span>${t('status')}</span><b>${t(statusOf(g))}</b></div><div class="sv"><span>${t('priceL')}</span><b class="num">${rv?eur(pc):t('hidden')}</b></div></div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${s.map(p=>`<span class="chip ro">${esc(nm(p))}</span>`).join('')}</div></div>
-    <div class="foot"><span>${rv?footHtml(g):esc(t('nChip',s.length))}</span><button type="button" data-reveal>${rv?t('hidePrice'):t('reveal')}</button></div>
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${uniq(s).map(p=>`<span class="chip ro">${esc(nm(p))}${shares(s,p)>1?` <b>×${shares(s,p)}</b>`:''}</span>`).join('')}</div></div>
+    <div class="foot"><span>${rv?footHtml(g):esc(t('nChip',uniq(s).length))}</span><button type="button" data-reveal>${rv?t('hidePrice'):t('reveal')}</button></div>
   </article>`};
 const card=g=>{
   if(!visible(g))return secretCard(g);
@@ -492,7 +543,7 @@ const card=g=>{
     <label class="key">${t('paidBy')}<select id="payer-${id}" data-f="payer">${opts(g.payer)}</select></label>
     <label>${t('status')}<select id="status-${id}" data-f="status">${['idea','planned','ordered'].map(v=>`<option value="${v}"${st===v?' selected':''}>${t(v)}</option>`).join('')}</select></label></div>
     <div class="lrow"><label>${t('link')}<input id="link-${id}" data-f="link" type="url" inputmode="url" placeholder="https://" value="${esc(g.link)}"></label>${/^https:\/\//.test(g.link||'')?`<a class="open" href="${esc(g.link)}" target="_blank" rel="noopener">${t('openShop')}</a>`:''}</div>
-    <div><div class="muted" style="margin-bottom:6px">${t('chipping')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip" data-chip="${esc(p)}" aria-pressed="${s.includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>
+    <div><div class="muted" style="margin-bottom:6px">${t('chipping')} <span class="hint">· ${t('chipHint')}</span></div><div class="chips">${S.people.map(p=>shareChip(s,p)).join('')}</div></div>
     ${adminView()?`<div class="hidbox"><div class="muted" style="margin-bottom:6px">${t('hideFrom')}</div><div class="chips">${S.people.map(p=>`<button type="button" class="chip hide" data-hide="${esc(p)}" aria-pressed="${(g.hideFrom||[]).includes(p)}">${esc(nm(p))}</button>`).join('')}</div></div>`:''}
     <div class="foot"><span>${footHtml(g)}</span>${adminView()?`<button type="button" class="del" data-del>${armed===g.id?t('delAgain'):t('del')}</button>`:''}</div>
   </article>`};
@@ -509,13 +560,24 @@ function staticText(){
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
 }
 function render(full=true){
+  // who is looking (before compute(), which filters by viewer): a personal link wins; once links exist, the plain address gets a gate
+  const kn=!admin&&keyName(),gate=loaded&&userChecked&&!admin&&!kn&&hasLinks(),picker=loaded&&userChecked&&!admin&&!kn&&!hasLinks()&&!me;
+  if(kn&&me!==kn){me=kn;ls.set('xmas-me',kn)}
+  if(gate)me='';
   const R=compute(),you=n=>(!adminView()&&n===V())?t('you'):nm(n);
   const va=$('#viewAs');if(document.activeElement!==va){va.innerHTML=`<option value="">${admin?t('everyone'):t('pickName')}</option>`+opts(V());va.value=V()}
   const vs=$('#via');if(document.activeElement!==vs){vs.innerHTML=`<option value="">${t('fewest')}</option>`+S.people.map(p=>`<option value="${esc(p)}"${p===S.settleVia?' selected':''}>${esc(t('through',nm(p)))}</option>`).join('')}
   $('#viaBox').hidden=!adminView();$('#exportBtn').hidden=!adminView();$('#peopleBox').hidden=!adminView();
   $('#viewLbl').textContent=admin?t('previewAs'):t('iAm');
-  $('#pick').hidden=!(loaded&&userChecked&&!admin&&!me);
-  $('#pickNames').innerHTML=S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(nm(p))}</button>`).join('');
+  // who is looking: a personal link wins; once links exist, the plain address shows a gate instead of the name picker
+  $('#viewAs').hidden=!!kn;$('#meName').hidden=!kn;$('#meName').textContent=kn?nm(kn):'';
+  $('#pick').hidden=!(gate||picker);document.body.classList.toggle('gated',gate||picker);
+  $('#pickH').textContent=gate?t('gateTitle'):t('whoAreYou');
+  $('#pickP').textContent=gate?(ls.get('xmas-key')?t('badKey'):t('gateText')):t('pickText');
+  $('#pickW').textContent=gate?'':t('pickWarn');
+  $('#pickNames').innerHTML=gate?'':S.people.map(p=>`<button type="button" class="chip" data-me="${esc(p)}">${esc(nm(p))}</button>`).join('');
+  // admin: one row per person with their personal link
+  $('#links').innerHTML=S.people.map(p=>`<li><span>${esc(nm(p))}</span><button type="button" data-copylink="${esc(p)}">${t('copyLink')}</button><button type="button" class="ghostbtn" data-relink="${esc(p)}">${armedLink===p?t('newLinkAgain'):t('newLink')}</button></li>`).join('');
   $('#total').textContent=eur(R.total);$('#count').textContent=R.count;
   // compact bar: total, gift count (admin) or the viewer's own balance
   $('#mTotal').textContent=eur(R.total);$('#mCount').textContent=adminView()?`${R.count} · ${t('giftsCount')}`:'';
@@ -590,13 +652,19 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-reveal')){const id=b.closest('[data-g]').dataset.g;revealed.has(id)?revealed.delete(id):revealed.add(id);render()}
   else if(d.me!==undefined){me=d.me;ls.set('xmas-me',me);render()}
   else if(d.hide!==undefined){const g=gift(b),p=d.hide;g.hideFrom=(g.hideFrom||[]).includes(p)?g.hideFrom.filter(x=>x!==p):[...(g.hideFrom||[]),p];save()}
-  else if(d.chip!==undefined){const g=gift(b),p=d.chip;g.split=(g.split||[]).includes(p)?g.split.filter(x=>x!==p):[...(g.split||[]),p];save()}
+  // shares: split can hold a name more than once (["Lena","Lena","Saša"] = Lena pays 2 shares); + adds one, − removes one
+  else if(d.inc!==undefined){const g=gift(b);g.split=[...(g.split||[]),d.inc];save()}
+  else if(d.dec!==undefined){const g=gift(b),s=[...(g.split||[])],i=s.lastIndexOf(d.dec);if(i>=0)s.splice(i,1);g.split=s;save()}
+  else if(d.copylink!==undefined){const p=d.copylink;if(!S.links[p]){S.links[p]=newToken();save()} // save() re-renders, so find the fresh button for the "Copied ✓" flash
+    const btn=()=>document.querySelector(`[data-copylink="${CSS.escape(p)}"]`)||b;
+    navigator.clipboard.writeText(linkUrl(p)).then(()=>flash(btn(),1,'copyLink'),()=>{flash(btn(),0,'copyLink');$('#pmsg').textContent=nm(p)+': '+linkUrl(p)})} // copy refused → show the link to copy by hand
+  else if(d.relink!==undefined){const p=d.relink;if(armedLink===p){S.links[p]=newToken();armedLink=null;save()}else{armedLink=p;render()}}
   else if(b.hasAttribute('data-del')){const g=gift(b);if(armed===g.id){S.gifts=S.gifts.filter(x=>x!==g);armed=null;save()}else{armed=g.id;render()}}
   else if(d.paid!==undefined){const x=compute().tx[+d.paid];if(x){S.payments.push({id:uid(),from:x.from,to:x.to,amount:x.c/100,date:today()});save()}}
   else if(d.unpay){S.payments=S.payments.filter(x=>x.id!==d.unpay);save()}
   else if(d.rm){const p=d.rm;
     if(S.gifts.some(g=>g.payer===p)||S.payments.some(x=>x.from===p||x.to===p)){$('#pmsg').textContent=t('keepPerson',nm(p));return}
-    S.people=S.people.filter(x=>x!==p);S.gifts.forEach(g=>g.split=(g.split||[]).filter(x=>x!==p));$('#pmsg').textContent='';save()}
+    S.people=S.people.filter(x=>x!==p);S.gifts.forEach(g=>g.split=(g.split||[]).filter(x=>x!==p));delete S.links[p];$('#pmsg').textContent='';save()}
 });
 $('#addGift').addEventListener('click',()=>{const g={id:uid(),item:t('newGift'),for:'',price:0,payer:V()||S.people[0]||'',split:[...S.people],status:'idea'};S.gifts.unshift(g);openRows.add(g.id);F={q:'',status:[],person:'',forWho:'',hideOff:false};$('#q').value='';save();setTimeout(()=>{const i=document.getElementById('item-'+g.id);if(i){i.focus();i.select()}},0)});
 $('#payform').addEventListener('submit',e=>{e.preventDefault();const a=Math.round((parseFloat($('#pAmt').value)||0)*100)/100,f=$('#pFrom').value,to=$('#pTo').value;if(!a||!f||!to||f===to)return;S.payments.push({id:uid(),from:f,to,amount:a,date:today()});$('#pAmt').value='';save()});
@@ -604,7 +672,7 @@ $('#pform').addEventListener('submit',e=>{e.preventDefault();const n=$('#pName')
 const flash=(btn,ok,key)=>{btn.textContent=ok?t('copied'):t('blocked');setTimeout(()=>btn.textContent=t(key),1800)};
 $('#exportBtn').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(JSON.stringify(S));flash(b,1,'backup')}catch(x){flash(b,0,'backup')}});
 $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;
-  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${nm(x.from)} → ${nm(x.to)}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+nm(g.for):''):t('secret')+(g.for?' → '+nm(g.for):'')}: ${eur(pc)}, ${t('sumPaidBy')} ${nm(g.payer)}${n?`, ${eur(Math.round(pc/n))} ${t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
+  const R=compute();const txt=[t('sumHead'),...(R.tx.length?R.tx.map(x=>`${nm(x.from)} → ${nm(x.to)}: ${eur(x.c)}`):[t('sumAll')]),'',...S.gifts.filter(g=>g.included!==false).map(g=>{const n=(g.split||[]).length,pc=Math.round((+g.price||0)*100);return `• ${visible(g)?g.item+(g.for?' → '+nm(g.for):''):t('secret')+(g.for?' → '+nm(g.for):'')}: ${eur(pc)}, ${t('sumPaidBy')} ${nm(g.payer)}${n?`, ${eur(Math.round(pc/n))} ${n>uniq(g.split||[]).length?t('sumPerShare'):t('sumEach')}`:''}`}),`${t('sumTotal')}: ${eur(R.total)}`].join('\n');
   try{await navigator.clipboard.writeText(txt);flash(b,1,'copy')}catch(x){flash(b,0,'copy')}});
 
 /* ---------- compact bar ---------- */
@@ -621,12 +689,14 @@ function fallback(msg){
 // admin: open ?admin=CODE once; only a SHA-256 hash of the code ships with the site
 const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(b=>b.toString(16).padStart(2,'0')).join('');
 (async()=>{
-  const q=new URLSearchParams(location.search).get('admin');
+  const P=new URLSearchParams(location.search),q=P.get('admin'),k=P.get('k');
   try{
-    if(q==='off')ls.del('xmas-admin-hash');
-    else if(q&&CFG.adminHash&&await sha(q)===CFG.adminHash)ls.set('xmas-admin-hash',CFG.adminHash);
-    if(q)history.replaceState(null,'',location.pathname);
-    admin=(!!CFG.adminHash&&ls.get('xmas-admin-hash')===CFG.adminHash)||(!CFG.adminHash&&['localhost','127.0.0.1'].includes(location.hostname)); // no config on localhost = your own dev machine
+    if(k)ls.set('xmas-key',k); // personal link: remember it, then drop it from the address bar
+    // ?admin=off also turns off the localhost auto-admin, so you can test the family view locally; any other ?admin= turns it back on
+    if(q==='off'){ls.del('xmas-admin-hash');ls.set('xmas-guest','1')}
+    else if(q){ls.del('xmas-guest');if(CFG.adminHash&&await sha(q)===CFG.adminHash)ls.set('xmas-admin-hash',CFG.adminHash)}
+    if(q||k)history.replaceState(null,'',location.pathname);
+    admin=(!!CFG.adminHash&&ls.get('xmas-admin-hash')===CFG.adminHash)||(!CFG.adminHash&&!ls.get('xmas-guest')&&['localhost','127.0.0.1'].includes(location.hostname)); // no config on localhost = your own dev machine
   }catch(e){admin=false}
   userChecked=true;render();
 })();
