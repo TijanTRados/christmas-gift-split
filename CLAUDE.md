@@ -44,7 +44,7 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
     status: "idea" | "planned" | "ordered",   // UI: Speculation / Not ordered yet / Ordered
     link,                        // shop URL, https only rendered as a link
     included,                    // false = excluded from all totals (card shown faded)
-    estimate,                    // true = price prediction, pink card, sorted to the bottom
+    estimate,                    // true = price prediction, pink card
     hideFrom: ["Name", ...]      // those viewers see a "Secret gift for X" card instead
   }],
   payments: [{ id, from, to, amount, date }], // money already handed over
@@ -66,7 +66,8 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
 - Shares: chips are `shareChip()`; `data-inc` adds one share, `data-dec` removes one (`lastIndexOf` + splice).
 - `render(full=true|false)`: **important**. Field edits call `save(false)`, which only patches card footers and list summaries and does NOT rebuild the cards. A full rebuild on blur wiped the next tap (an old bug). Keep that pattern.
 - Views: grid (`card()`) and list (`row()` = summary button + expandable `card()`), stored in `localStorage['xmas-view']`.
-- Search and filters: `F = {q, status[], person, hideOff}`; `matches(g)`; accent-insensitive `fold()`.
+- Sorting: `sorted()`, choice in `localStorage['xmas-sort']` (default `name`). The order is frozen until sort/view/language/viewer changes, so cards don't jump while being edited; new gifts go on top. Secret gifts sort by what the viewer sees.
+- Search and filters: `F = {q, status[], person, forWho, hideOff}` (recipient = chips, involving = dropdown); `matches(g)`; accent-insensitive `fold()`.
 - i18n: `T.en` / `T.hr` dictionaries, `t(key, ...args)`, static text via `data-i` / `data-ip` attributes, `Intl.NumberFormat` for € (hr-HR → `21,49 €`). Language in `localStorage['xmas-lang']`, defaults to hr if the browser is Croatian. **Every new UI string needs both languages.** Croatian plural: 1 osoba, 2–4 osobe, 5+ osoba.
 - Notes and messages go through `note(key, ...args)` so they re-translate on language switch.
 - Security: everything from data is escaped with `esc()` before joining HTML strings. Keep it that way.
@@ -75,7 +76,7 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
 - Pine `#1c4a37`, cranberry `#d0383e`, soft greens. Light and dark via `light-dark()`.
 - Easing: `--ease-out: cubic-bezier(.23,1,.32,1)`, `--ease-io: cubic-bezier(.77,0,.175,1)`. UI animations ≤ 300ms, animate transform and opacity only, never from `scale(0)`.
 - Buttons: `scale(.97)` on `:active`. Hover only inside `@media (hover:hover) and (pointer:fine)`.
-- 44px touch targets, 16px inputs (no iOS zoom), respect `prefers-reduced-motion`.
+- Compact sizing (last block of the festive layer): about 34–40px controls, 16px inputs on phones (no iOS zoom), respect `prefers-reduced-motion`.
 - Flags are inline SVG (Windows doesn't render flag emojis).
 
 ## Local dev
