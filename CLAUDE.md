@@ -28,7 +28,7 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
 ## Config and admin
 - Netlify env vars: `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`, `ADMIN_CODE`.
 - `make-config.mjs` writes `window.APP_CONFIG = { firebase: {...}, adminHash }`. Only the **SHA-256 of ADMIN_CODE** ships.
-- Admin: open `/?admin=CODE` once. The page hashes it and compares it to `adminHash`, remembers it in `localStorage['xmas-admin-hash']`, and strips the query. `?admin=off` logs out.
+- Admin: open `/?admin=CODE` once. The page hashes it and compares it to `adminHash`, remembers it in `localStorage['xmas-admin-hash']`, and strips the query. `?admin=off` logs out (and turns off the localhost auto-admin so you can test the family view; any other `?admin=` turns it back on).
 - Changing an env var needs **Deploys → Trigger deploy**.
 - No config (or no network) → "local mode": state saved in `localStorage['xmas-gift-split']` only.
 
@@ -40,14 +40,16 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
   gifts: [{
     id, item, for, price,        // price in euros (number)
     payer,                       // person name
-    split: ["Name", ...],        // who chips in (equal shares)
+    split: ["Name", ...],        // who chips in, one entry per share: ["Lena","Lena","Saša"] = Lena pays 2 of 3 shares
     status: "idea" | "planned" | "ordered",   // UI: Speculation / Not ordered yet / Ordered
     link,                        // shop URL, https only rendered as a link
     included,                    // false = excluded from all totals (card shown faded)
     estimate,                    // true = price prediction, pink card, sorted to the bottom
     hideFrom: ["Name", ...]      // those viewers see a "Secret gift for X" card instead
   }],
-  payments: [{ id, from, to, amount, date }]  // money already handed over
+  payments: [{ id, from, to, amount, date }], // money already handed over
+  links: { "Name": "token" },  // personal links ?k=token (see below)
+  households: [{ id, members: ["Name", ...], name }]  // a person is in at most one; only for adding up, settling stays per person
 }
 ```
 - Whole doc is written with `ref.set(S)` (debounced 350ms). Last write wins. Fine for family scale.
@@ -57,6 +59,11 @@ seed.json                ← LOCAL ONLY, gitignored: family gift data backup for
 - `compute()`: per person paid / share / net (cents). Payments adjust net. Settlement = exact pairs first, then greedy largest-debtor → largest-creditor (≤ n-1 transfers), or hub mode via `settleVia`. Non-admin viewers only see transfers involving themselves. **All gifts count for everyone**, even hidden ones, so numbers agree across viewers.
 - `visible(g)`: admin view sees all; otherwise hidden if the viewer is in `g.hideFrom`.
 - Viewer: `me` (localStorage `xmas-me`), admin can "Preview as" anyone (`previewAs`).
+- Personal links: `?k=token` is stored in `localStorage['xmas-key']`; `keyName()` maps it to a person via `S.links` and locks the page to them. Once any link exists, a visitor without a valid key gets the gate screen instead of the name picker. Resolved at the top of `render()`, before `compute()`. Honour-system privacy only: the whole doc is still readable.
+- Final prices: amounts are final when every counted gift (`included !== false`) is `ordered`. Until then: disclaimer, no "Paid" buttons, "Who owes whom" collapsed. `oweOpen` (null = automatic, true/false = toggled by hand) overrides it.
+- Gifts per person: `perHtml()` groups by the free-text `for`. A non-admin viewer's own rows become one "surprise" row, always last and left out of the max.
+- Households: `byHome(people)` groups names; used by the "By household" table and `homeHtml(g)` on cards. The editor (`#homes`) only rebuilds on a full render.
+- Shares: chips are `shareChip()`; `data-inc` adds one share, `data-dec` removes one (`lastIndexOf` + splice).
 - `render(full=true|false)`: **important**. Field edits call `save(false)`, which only patches card footers and list summaries and does NOT rebuild the cards. A full rebuild on blur wiped the next tap (an old bug). Keep that pattern.
 - Views: grid (`card()`) and list (`row()` = summary button + expandable `card()`), stored in `localStorage['xmas-view']`.
 - Search and filters: `F = {q, status[], person, hideOff}`; `matches(g)`; accent-insensitive `fold()`.
